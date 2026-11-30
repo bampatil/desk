@@ -9,7 +9,7 @@ Money: unit prices and subtotals before GST; GST 18% added last; refunds and ref
 ## 1. The 10 planted pricing mismatches (Ch 6 tools, Ch 12 audit)
 
 Rule (BLK-1, D-017): correct unit price = catalog price, or catalog × 0.88 when qty ≥ 50 on that line.
-All mismatches are on **line 1**. Re-check any time with `python scratch/explore.py`.
+All mismatches are on **line 1**. Re-check any time with `python scripts/explore.py`.
 
 | # | Order | Customer | SKU | Qty | Charged ₹ | Correct ₹ | Kind | Raised in an email? |
 |---|---|---|---|---|---|---|---|---|

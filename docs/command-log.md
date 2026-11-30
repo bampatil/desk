@@ -2,6 +2,7 @@
 
 Commands run, in order, with what came out. Run from the project root with the venv active
 (`.\.venv\Scripts\Activate.ps1`). Outputs are shortened.
+Note: `explore.py` and `burst_429.py` were moved from `scratch/` to `scripts/` after Ch 1 (D-076).
 
 ## Challenge 0: setup and seed data
 
@@ -21,7 +22,7 @@ Commands run, in order, with what came out. Run from the project root with the v
 | # | Command | Output (short) |
 |---|---|---|
 | 9 | `git switch -c ch01-one-call` | work branch for Ch 1 (D-069) |
-| 10 | `pip install -e .` | `desk` command installed (D-064) |
+| 10 | `pip install -e .` *(run by Claude Code, 3 times: step 1, step 2, Bedrock step)* | creates the `desk` command and installs the libraries in `pyproject.toml` (openai, python-dotenv, anthropic[bedrock]). Re-run only when `pyproject.toml` changes (D-064) |
 | 11 | `desk --help` · `desk ask` (no question) | help lists `ask`, `usage`; `error: the following arguments are required: question` |
 | 12 | `desk ask "What does PN16 mean on a valve?"` | sensible answer (16 bar); footer `in 155 · out 366 · 3164 ms · est $0.0000`. Also said "IS 1239" is a valve standard (it is a pipe standard) |
 | 13 | `desk ask "What is Meridian's return window for opened items?"` | **Break it #3:** invented "report defects within 7 calendar days"; real policy: 14 days, opened items not accepted (RET-R) |

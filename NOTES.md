@@ -1,18 +1,35 @@
 # NOTES.md · Desk build log
 
+Each decision below is one sentence with its reason. The ID links to [DECISIONS.md](DECISIONS.md), which also lists
+the alternatives considered.
+
 ## Challenge 0: Setup + seed data
 
 The guide has no Challenge 0. This covers its "Seed data (create once, before Challenge 1)" section.
 
 ### Decisions
-- Setup: D-001, D-002, D-003, D-058; spend controls D-039, D-041; model plan D-047–D-049.
-- Generator: D-005, D-043 (fixed seed, standard library, self-checks, carrier rules).
-- Catalog: D-006–D-011 (categories, `specs` format, DN sizes, hero valve MS-VLV-0200 and look-alikes, price formula).
-- Orders DB: D-012–D-015, D-040 (`customer_id` key, three tables + `staff`, totals incl. GST).
-- Pricing rules: D-016, D-017, D-018, D-034, D-038 (bulk 12% at ≥ 50 per line, mismatch definition, discount approvals).
-- Delays: D-019, D-020, D-021, D-035, D-036, D-037 (promised date, `DESK_TODAY`, > 5 days, credit).
-- Traps: D-022 (test orders), D-023 (Blue Dart customer), D-026, D-027 (returns contradiction), D-033 (answer key never read by Desk).
-- Policies and emails: D-025, D-028, D-029, D-042, D-052, D-053.
+- **Generated vs hand-written:** catalog and orders come from a Python script with a fixed random seed and no API
+  calls, so the data is identical on every run and the planted traps are exact. Policies and emails are written by
+  hand, because prose and deliberate traps are easier to control that way ([D-005](DECISIONS.md), [D-052](DECISIONS.md)).
+- **Self-checking generator:** the script re-reads its own output and `assert`s exactly 10 pricing mismatches and the
+  carrier rules, so bad data fails loudly instead of silently ([D-043](DECISIONS.md)).
+- **Catalog built for spec matching:** 200 SKUs in 8 categories, with specs as `key=value` pairs including size in
+  inches and mm (DN), material, pressure (PN) and thread (BSP/NPT). MS-VLV-0200 is the one true "2 inch brass valve",
+  with 5 look-alikes that each differ by one spec ([D-006](DECISIONS.md)–[D-010](DECISIONS.md)).
+- **Orders DB shape:** `customers`, `orders`, `order_items` and `staff` tables, with a made-up `customer_id` as key
+  because company names are not stable or unique ([D-012](DECISIONS.md), [D-013](DECISIONS.md), [D-040](DECISIONS.md)).
+- **One pricing rule everywhere:** 12% bulk discount when one SKU on one line has qty ≥ 50. A "mismatch" is any line
+  charged differently, with a ₹0.01 tolerance so legitimate bulk lines are never false alarms
+  ([D-016](DECISIONS.md), [D-017](DECISIONS.md), [D-034](DECISIONS.md)).
+- **Delays measured against a fixed date:** days late = delivery date (or the fixed "today", 2026-11-28) minus the
+  promised date. A fixed date means answers don't change from day to day. Apex orders were planted at exactly 4, 5,
+  6 and 9 days to test the "more than 5" boundary from both sides ([D-019](DECISIONS.md), [D-035](DECISIONS.md), [D-036](DECISIONS.md)).
+- **Realistic traps:** a test order on a real customer's account, a customer who always wants Blue Dart, hazmat that
+  Blue Dart cannot carry, and two returns policies that contradict each other, with only the effective date telling
+  them apart ([D-022](DECISIONS.md), [D-023](DECISIONS.md), [D-026](DECISIONS.md), [D-027](DECISIONS.md)).
+- **Citable policies:** every policy clause has an ID like `SHP-5.2`, so later answers can be checked against an
+  exact clause ([D-028](DECISIONS.md)).
+- **No cheating:** the answer key is for grading only; Desk will never index or read it ([D-033](DECISIONS.md)).
 
 ### Done when
 - [x] `.gitignore`, `.env.example` (no secrets), `.venv`, NOTES.md
@@ -25,28 +42,59 @@ The guide has no Challenge 0. This covers its "Seed data (create once, before Ch
 - [x] PROGRESS.md row 0, commit, tag `ch00`
 
 ### Break it
-The guide defines no Break it for seed data. Optional checks I can run (not run by Claude Code):
+The guide defines no Break it for seed data. Optional checks I can run:
 
 | Experiment | Expected | What happened | Why |
 |---|---|---|---|
 | Change `SEED = 42` to `43`, run the generator | Still "10 (must be 10)"; different order IDs | | |
-| In `scratch/explore.py`, remove the `CASE WHEN qty >= 50` | Many more "mismatches" (legit bulk lines) | | |
+| In `scripts/explore.py`, remove the `CASE WHEN qty >= 50` | Many more "mismatches" (legit bulk lines) | | |
 | Plant an 11th mismatch by hand in the script | The `assert len(found) == 10` fails | | |
 (Restore `SEED = 42` afterwards: ANSWER_KEY.md is written for seed 42.)
 
 ## Challenge 1: One call
 
 ### Decisions
-- CLI and install: D-063 (`argparse`), D-064 (`pyproject.toml` + `pip install -e .`), D-067 (`python-dotenv`).
-- Model access: D-048 (one `ask_model()`), D-047 (Groq default), D-070 (Azure v1 API), D-071 (Bedrock), D-072 (`--provider`).
-- Failures: D-065 (fake 429 via env var / flag, Wi-Fi off), retries in our own code (SDK retries off).
-- Cost: D-049 (usage log + spend cap), D-039 (`MAX_SPEND_USD=10`), D-073 (list prices).
-- Process: D-069 (branch per challenge), D-074 (command log).
+- **A real command:** `desk ask "…"` is built with Python's built-in `argparse` and installed with
+  `pip install -e .`, so it is typed exactly as the guide shows and needs no extra library
+  ([D-063](DECISIONS.md), [D-064](DECISIONS.md)).
+- **One function for every model call:** `ask_model()` in `desk/llm.py` is the only code that talks to a provider.
+  The rest of Desk never knows which model ran ([D-048](DECISIONS.md)).
+- **Three providers, one default:** Groq (free) is the default for development. Azure gpt-6.2-sol and Claude Sonnet
+  5.5 on AWS Bedrock are available per call with `--provider`, for the final demo only, because hackathon credit is
+  about $20 ([D-047](DECISIONS.md), [D-070](DECISIONS.md)–[D-072](DECISIONS.md)).
+- **Retries written by us:** the SDK's hidden retries are switched off (`max_retries=0`), so our own loop (3 attempts,
+  1 s then 2 s backoff) is visible and testable. Only temporary errors (429, timeout, no connection) are retried; a
+  wrong key fails at once ([D-065](DECISIONS.md)).
+- **Cost tracked on every call:** each call adds a row to `logs/usage.csv`, priced at list prices. APIs return only
+  token counts, so cost = tokens × price. Calls are refused once the $10 cap is reached
+  ([D-049](DECISIONS.md), [D-039](DECISIONS.md), [D-073](DECISIONS.md)).
+- **Records:** one git branch per challenge, merged and tagged at close; every command run is listed in
+  [docs/command-log.md](docs/command-log.md) ([D-069](DECISIONS.md), [D-074](DECISIONS.md)).
 
 ### Done when
 - [x] A general question gets a sensible answer ("What does PN16 mean on a valve?" → 16 bar).
 - [x] The usage footer appears on every call (model · tokens in/out · latency · est cost).
-- [x] A forced failure retries and then fails with a clear message: fake 429, Wi-Fi off (real `APIConnectionError`), and a real 429 from a 40-request burst.
+- [x] A forced failure retries and then fails with a clear message: fake 429, Wi-Fi off (real connection error), and
+      **a real 429 from Groq** (see below).
+
+### Testing retries against a real 429, not just a fake one
+A fake 429 (`--fake-429`) only proves that our retry loop runs: our own code raises the error before anything reaches
+Groq. It does not prove that a **real** rate-limit response from the provider is recognised and retried.
+
+So [scripts/burst_429.py](scripts/burst_429.py) fires 40 small requests **at the same time**, using a thread pool
+(`ThreadPoolExecutor`: many threads, each waiting on its own network call), to go over Groq's free-tier
+requests-per-minute limit on purpose:
+
+| Outcome (40 parallel requests) | Count |
+|---|---|
+| Succeeded first try | 18 |
+| Got a real 429, waited, retried, succeeded | 13 |
+| Still rate-limited after 3 attempts, failed with a clear message | 9 |
+
+Result: real 429s are caught and retried, and when retries run out the user gets one clear error, not a crash.
+The 9 failures are expected: 1 s + 2 s of waiting is shorter than Groq's one-minute window.
+
+We also turned Wi-Fi off for a real network failure (`APIConnectionError`): 3 attempts, then a clear error.
 
 ### Break it
 | Experiment | Expected | What happened | Why |
@@ -60,9 +108,9 @@ The guide defines no Break it for seed data. Optional checks I can run (not run 
 - Short answers still cost ~50 output tokens on gpt-oss: its hidden reasoning counts as output.
 
 ### Beyond the guide
-- Three providers behind one `ask_model()`: Groq (default), Azure gpt-6.2-sol, Bedrock Claude Sonnet 5.5; `--provider` per call.
-- `logs/usage.csv` on every call, `desk usage` totals per provider, `MAX_SPEND_USD` cap checked before each call.
-- Real 429 test: `scratch/burst_429.py 40` → 18 ok first try, 13 ok after retries, 9 failed cleanly.
+- Three providers behind one function, switchable per call (`--provider groq|azure|bedrock`).
+- `logs/usage.csv`, `desk usage` totals per provider, and a spend cap checked before every call.
+- The real-429 thread-pool test above.
 
 ### Numbers (from logs/usage.csv)
 - Groq: 15 calls, avg latency 1,205 ms, avg 155 tokens in / 261 out, $0.

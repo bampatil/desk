@@ -102,6 +102,7 @@ desk/
     ANSWER_KEY.md    where every planted trap is
   docs/
     challenges.md    the guide (source of truth per challenge)
+  scripts/           small evidence scripts the NOTES refer to (committed)
   scratch/           throwaway experiments (git-ignored)
   logs/usage.csv
   desk/              Python package (CLI entry point: `desk`), desk/llm.py = ask_model()
