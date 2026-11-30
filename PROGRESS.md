@@ -6,7 +6,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | #  | Challenge                     | Status | Date | Tag    | Key metric (fill in)                          |
 |----|-------------------------------|--------|------|--------|-----------------------------------------------|
 | 0  | Setup + seed data             | done   | 30 Nov | ch00   | 200 SKUs, 500 orders, 10 mismatches, 12 policies, 30 emails |
-| 1  | One call                      | todo   |      | ch01   | avg latency ___ ms, tokens/call ___           |
+| 1  | One call                      | done   | 30 Nov | ch01   | avg latency 1205 ms (groq), tokens/call 155 in · 261 out |
 | 2  | Conversation                  | todo   |      | ch02   | tokens at turn 40 ___ ; turn-2 recall yes/no  |
 | 3  | Structured outputs            | todo   |      | ch03   | valid ___% ; field accuracy ___% ; fake SKUs ___ |
 | 4  | Naive RAG                     | todo   |      | ch04   | citations correct ___/10                      |

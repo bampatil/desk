@@ -33,3 +33,37 @@ The guide defines no Break it for seed data. Optional checks I can run (not run 
 | In `scratch/explore.py`, remove the `CASE WHEN qty >= 50` | Many more "mismatches" (legit bulk lines) | | |
 | Plant an 11th mismatch by hand in the script | The `assert len(found) == 10` fails | | |
 (Restore `SEED = 42` afterwards: ANSWER_KEY.md is written for seed 42.)
+
+## Challenge 1: One call
+
+### Decisions
+- CLI and install: D-063 (`argparse`), D-064 (`pyproject.toml` + `pip install -e .`), D-067 (`python-dotenv`).
+- Model access: D-048 (one `ask_model()`), D-047 (Groq default), D-070 (Azure v1 API), D-071 (Bedrock), D-072 (`--provider`).
+- Failures: D-065 (fake 429 via env var / flag, Wi-Fi off), retries in our own code (SDK retries off).
+- Cost: D-049 (usage log + spend cap), D-039 (`MAX_SPEND_USD=10`), D-073 (list prices).
+- Process: D-069 (branch per challenge), D-074 (command log).
+
+### Done when
+- [x] A general question gets a sensible answer ("What does PN16 mean on a valve?" → 16 bar).
+- [x] The usage footer appears on every call (model · tokens in/out · latency · est cost).
+- [x] A forced failure retries and then fails with a clear message: fake 429, Wi-Fi off (real `APIConnectionError`), and a real 429 from a 40-request burst.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| "My name is Bhuvan" → "What is my name?" | Forgets | "I'm not able to see your name" | Each API call is independent; nothing sends the earlier message (→ Ch 2) |
+| Long question (800-word valve guide) | Long blank wait | ~10 s blank; footer 7,113 ms, 3,050 output tokens | We print only after the full answer arrives (no streaming); ~3 s Python/SDK startup |
+| "What is Meridian's return window for opened items?" | Invents | Said opened items not returnable (right by luck) and "report defects within 7 calendar days" (invented); no 14-day window | Model has never seen our policies; fills gaps with plausible text (→ Ch 4 RAG) |
+
+### Stretch
+- Temperature 0, 5 runs: identical slogan every time. Temperature 1, 5 runs: 5 different slogans.
+- Short answers still cost ~50 output tokens on gpt-oss: its hidden reasoning counts as output.
+
+### Beyond the guide
+- Three providers behind one `ask_model()`: Groq (default), Azure gpt-6.2-sol, Bedrock Claude Sonnet 5.5; `--provider` per call.
+- `logs/usage.csv` on every call, `desk usage` totals per provider, `MAX_SPEND_USD` cap checked before each call.
+- Real 429 test: `scratch/burst_429.py 40` → 18 ok first try, 13 ok after retries, 9 failed cleanly.
+
+### Numbers (from logs/usage.csv)
+- Groq: 15 calls, avg latency 1,205 ms, avg 155 tokens in / 261 out, $0.
+- Azure: 1 call, 2,519 ms. Bedrock: 2 calls, avg 2,309 ms. Total est. spend ≈ $0.003.

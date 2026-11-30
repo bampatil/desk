@@ -109,4 +109,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 1: One call. (Update this line when we move on.)
+Challenge 2: Conversation. (Update this line when we move on.)
