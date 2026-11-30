@@ -109,4 +109,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 0: setup and seed data. (Update this line when we move on.)
+Challenge 1: One call. (Update this line when we move on.)
