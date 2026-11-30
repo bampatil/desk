@@ -1,0 +1,15 @@
+From: Vaishali Pawar <accounts@sahyadriagro.example>
+To: orders@meridiansupply.example
+Date: Wed, 25 Nov 2026 11:15 +0530
+Subject: Wrong rate on MS-10257 + new requirement
+
+Dear Sir,
+
+During our audit we noticed that on order MS-10257 the brass hex nipple 1/2 inch was charged at
+Rs 71.50 each, but your price list shows Rs 65. Please refund the excess.
+
+Also please send a quote for 25 more of the same brass hex nipples.
+
+Regards,
+Vaishali Pawar
+Accounts, Sahyadri Agro Equipments, Nashik

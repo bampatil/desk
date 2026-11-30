@@ -1,0 +1,19 @@
+From: R. Senthil Kumar <procurement@kaverifab.example>
+To: orders@meridiansupply.example
+Date: Thu, 26 Nov 2026 14:02 +0530
+Subject: RFQ - brass ball valves
+
+Dear Sir/Madam,
+
+Please quote for the following:
+
+Brass ball valve, 2 inch, BSP threaded, PN16 - 60 nos
+
+Kindly mention stock availability and delivery time to Coimbatore.
+
+Thanks and regards,
+R. Senthil Kumar
+Procurement, Kaveri Fabricators
+SIDCO Industrial Estate, Kurichi, Coimbatore 641021
+Tel: +91 55503 41289
+GSTIN: 33QLRXM4712V1Z8

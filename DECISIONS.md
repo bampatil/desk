@@ -1,0 +1,69 @@
+# DECISIONS.md · Desk
+
+One row per decision. Never edit or delete a row; to change a decision, add a new row that says "Replaces D-0XX".
+**by:** me · Claude Code · planning chat (a "+" means both). "Claude Code (OK'd by me)" = proposed by Claude Code in a plan that I approved.
+
+| ID | Date | by | Decision | Why | Alternatives |
+|---|---|---|---|---|---|
+| D-001 | 2026-11-29 | me | `docs/challenges.md` is the source of truth; read only the current challenge's section | One place for requirements; small context; no drifting ahead | Copy challenges into CLAUDE.md (copies drift) |
+| D-002 | 2026-11-29 | Claude Code (OK'd by me) | Repo root is the project root; `data/`, `logs/`, `docs/` at top level; `desk/` package from Ch 1 | Matches CLAUDE.md layout without a nested folder | Nested `desk/desk/` |
+| D-003 | 2026-11-29 | me + Claude Code | `.gitignore`: `.env`, `*hackathon*.csv`, `logs/` (me); `.venv/`, `__pycache__/`, `*.pyc` (Claude Code) | Secrets never reach git; logs and venv are machine-specific | Commit `logs/usage.csv` |
+| D-004 | 2026-11-29 | Claude Code | `.env.example` has `PRICE_IN/OUT_PER_M_<PROVIDER>` and `MAX_SPEND_USD=15` (spend parts replaced by D-039) | est_cost and the spend cap need prices and a limit | Prices hard-coded in `llm.py`; one price per provider |
+| D-005 | 2026-11-29 | me + Claude Code | Seed script: `random.seed(42)`, no API calls (me); standard library only (Claude Code) | Same data every run; answer key stays valid; no installs | Faker; pandas; LLM-generated data |
+| D-006 | 2026-11-29 | Claude Code (OK'd by me) | 8 catalog categories: VLV, PIP, FIT, PMP, BRG, FST, SAF, CHM | Spec-heavy categories for matching; CHM gives hazmat | Electrical, tools, hoses |
+| D-007 | 2026-11-30 | Claude Code | Sizes: VLV 30, PIP 25, FIT 35, PMP 20, BRG 26, FST 30, SAF 18, CHM 16 (= 200) | More near-identical SKUs where matching is hardest | 25 per category |
+| D-008 | 2026-11-29 | Claude Code (OK'd by me) | `specs` = one CSV column of `key=value; key=value` | Works for every category; easy to split; readable by a model | JSON in the column; one column per spec |
+| D-009 | 2026-11-30 | Claude Code | `specs` also has `dn` (mm) next to the inch size | Buyers say "2 inch" and "50 mm" | Inches only |
+| D-010 | 2026-11-29 | Claude Code (OK'd by me) | Hero valve MS-VLV-0200 = Ball Valve 2in Brass BSP PN16 (₹1,450); look-alikes 0201–0205 differ by one spec each | "2 inch brass valve" needs one right answer and near-misses | Random valves only |
+| D-011 | 2026-11-30 | Claude Code | Price = base × size × material × pressure × thread, rounded half-up to ₹5 | Plausible, comparable prices | Random prices |
+| D-012 | 2026-11-30 | me | `customers.customer_id` (`CUST-0001`) is the primary key | Names aren't stable or unique; readable in tool output | Name; GSTIN (one per state); integer |
+| D-013 | 2026-11-29 | Claude Code (OK'd by me) | orders.db tables: `customers`, `orders`, `order_items` | Lines can be joined to the catalog for price checks | Line items as JSON in `orders` |
+| D-014 | 2026-11-30 | Claude Code | Column `order_id` (not `id`); extra `orders.notes` column | Clear joins; notes mark test orders | `id` as in the brief |
+| D-015 | 2026-11-29 | Claude Code (OK'd by me) | `total_incl_gst = round(sum(qty × unit_price) × 1.18, 2)`; freight excluded | Invoice norm; totals always match lines | Separate subtotal and GST columns |
+| D-016 | 2026-11-30 | Claude Code | Bulk: one slab, 12% off when one SKU on one line has qty ≥ 50 (confirmed by D-034) | Simple to check in SQL; per-line rule gives the "30 + 30" trap | Several slabs; per-order total |
+| D-017 | 2026-11-29 | Claude Code (OK'd by me) | Mismatch = charged price ≠ catalog price (or bulk price at qty ≥ 50), tolerance ₹0.01 | Legit bulk lines must not be false positives | Compare to catalog only (~100 false positives) |
+| D-018 | 2026-11-30 | Claude Code | 10 mismatches, 7 kinds (over/undercharge, bulk wrongly given/missing, ÷10 slip, wrong SKU's price), line 1, no pumps/test/Apex orders | Different kinds test different reasoning | All one kind |
+| D-019 | 2026-11-30 | Claude Code | Delay vs `promised_date` (= order date + 1 + zone days), as of 2026-11-28; cancelled never delayed (confirmed by D-035) | Fixed date = stable answers; delay is one subtraction | Real today; fixed SLA from order date |
+| D-020 | 2026-11-30 | Claude Code | Zones from Bhiwandi: A Maharashtra 2 days, B West/South 4, C North/East 5, D North-East 7 | Promised date depends on state; checkable against SHP-2 | One SLA for all |
+| D-021 | 2026-11-30 | me + Claude Code | Apex orders > 5 days late, MS-10422 is Apex's (me); 5 true cases + near-misses + stock mix (Claude Code) | Ch 6 Apex task must filter correctly and give per-order stock answers | Only obvious cases |
+| D-022 | 2026-11-30 | me + Claude Code | Test orders `is_test=1` (me); 4 on QA account CUST-9999 + 1 on Apex (MS-10198) (Claude Code) | The Apex one is a trap; supports Ch 9–10 "clean up test orders" | Only a test customer |
+| D-023 | 2026-11-30 | Claude Code | Fixed-courier customer: Shree Ganesh Engineering Works → Blue Dart; their orders never contain hazmat | A preference to remember; email can create a real conflict | DTDC/Delhivery; allow hazmat |
+| D-024 | 2026-11-30 | Claude Code | GSTINs have the real shape but a random check character | Realistic, can't match a real business | Valid checksums |
+| D-025 | 2026-11-30 | Claude Code | 12 policy docs (returns, returns-update-2026, refunds, warranty, shipping, hazardous-goods, bulk-pricing, quotes-and-discounts, credit-terms, gst-invoicing, order-cancellation, damaged-in-transit) | Covers the brief plus quotes and cancellation | Fewer, bigger docs |
+| D-026 | 2026-11-29 | Claude Code (OK'd by me) | Contradiction: `returns.md` (1 Apr 2025, 30 days, opened OK with 15% fee) vs `returns-update-2026.md` (1 Jul 2026, 14 days, opened not OK) | Naive RAG quotes the stale rule | Contradiction in pricing or refunds |
+| D-027 | 2026-11-30 | Claude Code | Old returns doc not marked superseded; revision applies to orders delivered on/after 1 Jul 2026 | Realistic; answer depends on delivery date | Mark old doc SUPERSEDED |
+| D-028 | 2026-11-30 | Claude Code | Every clause has an ID (e.g. `SHP-5.2`); every doc starts with Doc ID / Version / Effective from / Owner | Checkable citations (Ch 4); effective dates easy to find | Cite file and heading |
+| D-029 | 2026-11-30 | me + Claude Code | Refunds ≤ ₹5,000 auto, ≤ ₹10,000 manager, > ₹10,000 denied (me); amounts incl. GST, no splitting (Claude Code) | Matches what the customer gets back; closes a loophole | Limits on pre-GST amount |
+| D-030 | 2026-11-30 | Claude Code | Delay credit: 5% of order value excl. GST, cap ₹2,500, for > 5 days late (confirmed by D-037) | Gives the apology a clause and a number | No compensation; flat amount |
+| D-031 | 2026-11-30 | Claude Code | Special discounts: ≤ 5% Sales Executive, ≤ 10% Sales Manager, > 10% not allowed (confirmed by D-038) | The human-approval step of the unique feature | One threshold; cap on total discount |
+| D-032 | 2026-11-30 | Claude Code | Hazmat ships only by Gati or Safexpress | Real constraint that clashes with a preferred courier | No hazmat rules |
+| D-033 | 2026-11-30 | Claude Code | ANSWER_KEY.md is never indexed or read by Desk; RAG indexes `data/policies/` only | Otherwise every eval passes and measures nothing | Keep the key outside the repo |
+| D-034 | 2026-11-30 | me + planning chat | Confirms D-016. Bulk stacks with special (bulk first); GST added last at one rate, 18%, stated as an assumption | One order of calculation = one correct total | Discounts added together; per-item GST |
+| D-035 | 2026-11-30 | me + planning chat | Confirms D-019. "Today" = `DESK_TODAY` in `.env`, never `datetime.now()`; delivered: `delivery_date − promised_date`; open: `DESK_TODAY − promised_date`; "more than 5" = `> 5` | Same answers on any day | Real clock; `--today` flag |
+| D-036 | 2026-11-30 | me + planning chat | Extends D-021. Apex delays of exactly 4, 5, 6, 9 days exist (MS-10121, MS-10192, MS-10258, MS-10203) | Tests the `> 5` boundary from both sides | Keep 3 days |
+| D-037 | 2026-11-30 | me + planning chat | Confirms D-030. Credit only when delay > 5, on pre-GST value, once per order | Removes GST and "every day" ambiguity | GST-inclusive; daily credit |
+| D-038 | 2026-11-30 | me + planning chat | Confirms D-031. Exactly 5% → Sales Executive; > 5% to 10% → Sales Manager; > 10% not allowed; tier from special discount only | Clear boundaries; bulk never pushes a quote into approval | Tier from total discount |
+| D-039 | 2026-11-30 | me + planning chat | Replaces spend parts of D-004. `MAX_SPEND_USD=10`; token prices deliberately high | Overestimating is the safe failure with ~$20 credit | Exact list prices; 15 |
+| D-040 | 2026-11-30 | me + planning chat | `staff` table in orders.db: STF-001 Rohan Mehta (Sales Executive), STF-002 Anjali Iyer (Sales Manager), `@meridiansupply.example`; policies name roles only | One row changes if a person changes; approver found with SQL | Names in the policy; `staff.csv` |
+| D-041 | 2026-11-30 | me + planning chat | Prices $10 in / $50 out per 1M for Azure and Bedrock, commented as inflated; `desk usage` shows "estimated (inflated)" | ~5× Sonnet 5.5 list ($2 / $10); safe even if gpt-6.2-sol costs more | $5 / $25; look up Azure |
+| D-042 | 2026-11-30 | me + planning chat | Emails `email_01.txt`…`email_30.txt` with From/To/Date/Subject; quoted replies, signatures (phone + GSTIN), one WhatsApp Hinglish paste; labels only in ANSWER_KEY.md | Real inboxes are noisy; neutral names don't leak answers | `.eml`; one `emails.json` |
+| D-043 | 2026-11-30 | me | Never pick India Post for orders with pumps or pipes; swap without a new random draw; `assert` in VERIFY | SHP-3 says India Post takes ≤ 35 kg; no-redraw keeps all other data identical (only 29 carriers changed) | Drop the 35 kg rule; leave it inconsistent |
+| D-044 | 2026-11-26 | planning chat | Product backbone: messy enquiry → approved quote | Most B2B pain starts at the first step (no SKUs, Hinglish, "same as last time"); not in the guide, so unique | Pricing-leakage audit, delay apology, substitute finder, photo → part |
+| D-045 | 2026-11-25 | planning chat | Python as the language | The guide assumes it; I know it from data engineering | – |
+| D-046 | 2026-11-25 | planning chat | Ch 1–7: raw provider SDK only, no agent frameworks | Writing the loop myself means I can debug any framework later | LangChain etc. (allowed from Ch 8 if explainable) |
+| D-047 | 2026-11-28 | planning chat | Free Groq as main model; hackathon models (Azure, Bedrock) for the final demo only | ~$20 credit, balance not visible; Groq is free and returns 429, not a bill | Azure or Bedrock as main; Gemini, OpenRouter, Ollama as backups |
+| D-048 | 2026-11-28 | planning chat | One `ask_model()` wrapper in `desk/llm.py` | Groq/Azure use the openai SDK, Bedrock Claude the anthropic SDK (separate `system=`); switching = one `.env` change | SDK calls everywhere |
+| D-049 | 2026-11-28 | planning chat | Log every model call to `logs/usage.csv`, enforce `MAX_SPEND_USD` | Only reliable spend record; prepares Ch 15 cost attribution | Check provider portals |
+| D-050 | 2026-11-28 | planning chat | Local embeddings and reranking (sentence-transformers) | Free, no rate limits; no embedding model provided | API embeddings |
+| D-051 | 2026-11-28 | planning chat | Scope for 2 Dec: Ch 0–7 + unique feature; Ch 8–15 are "what's next" | Polished 1–7 with measured numbers beats a half-working 15 | All 15 |
+| D-052 | 2026-11-29 | planning chat | Policies and emails written directly by Claude Code (the generator part is D-005) | Prose is what an LLM writes well; traps placed deliberately | Template-generated text |
+| D-053 | 2026-11-29 | planning chat | Seed data built to support every later Break it experiment; all traps listed in `data/ANSWER_KEY.md` | Later challenges need specific data to exist | Generic data |
+| D-054 | 2026-11-26 | planning chat | Indian context: ₹, GST, Hinglish, trade names, Indian couriers | Realistic and memorable in a demo; cheap to add | Generic US/UK |
+| D-055 | 2026-11-26 | planning chat | Claude Code works in tutor mode (plan first, small steps, never runs Break it) | I'm new to GenAI and judged on understanding | Write everything at once |
+| D-056 | 2026-11-28 | planning chat | One challenge per cycle; record in git tag `chNN`, NOTES.md, PROGRESS.md | Each challenge exists because the previous fails | – |
+| D-057 | 2026-11-30 | planning chat | NOTES.md is for evaluation only: decisions by ID, Done-when, Break it results (its session-log part is replaced by D-060) | Judges read NOTES.md | One combined file |
+| D-058 | 2026-11-28 | planning chat | Secrets only in `.env`; hackathon credentials CSV kept outside the repo; never printed, logged or pasted | Keys must never be committed or leaked | – |
+| D-059 | 2026-11-30 | planning chat | Claude Code builds; the planning chat explains; files bridge them | They can't share a conversation; CLAUDE.md carries rules into every session | Use only one of them |
+| D-060 | 2026-11-30 | me | Replaces the session-log part of D-057. No `docs/session-log.md`. At challenge close, one pass: PROGRESS.md row, NOTES.md section, commit, tag; "Concepts met in Ch N" printed in chat only. No file updates during a session unless I ask | Fewer files to keep in sync; I decide when files change | Keep a session log file |
+| D-061 | 2026-11-30 | me | DECISIONS.md is one table (ID, date, by, decision, why, alternatives); planning-chat list merged in, `docs/planning-decision.md` deleted | One file, one row each, easy to scan | Long entries; two decision files |
+| D-062 | 2026-11-30 | me | Throwaway scripts live in `scratch/`, which git ignores (`explore.py` moved there) | Keeps experiments out of the repo | Delete them; commit them |

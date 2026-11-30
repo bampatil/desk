@@ -1,0 +1,14 @@
+# Secrets: never commit
+.env
+*hackathon*.csv
+
+# Runtime output
+logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Throwaway experiments
+scratch/

@@ -1,0 +1,18 @@
+From: Sourav Banerjee <purchase@hooghlyengg.example>
+To: orders@meridiansupply.example
+Date: Wed, 25 Nov 2026 14:15 +0530
+Subject: Overbilling on MS-10349 / status MS-10531
+
+Dear Sir,
+
+1. On order MS-10349 we bought 107 nos 1-1/2 inch brass ball valves. Your invoice shows Rs 1,320.66
+   per piece. With your 12% bulk discount on the list price this should be lower. Please check and
+   refund the excess.
+
+2. Also, what is the status of our order MS-10531?
+
+Regards,
+Sourav Banerjee
+Hooghly Engineering Co., Howrah
+Ph: +91 55504 90816
+GSTIN: 19QQMSQ1911E1ZC

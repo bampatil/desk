@@ -1,0 +1,201 @@
+sku,name,category,unit_price,stock,specs
+MS-BRG-0100,Deep Groove Ball Bearing 6201-ZZ,Bearings,130,354,designation=6201-ZZ; size=12mm bore; bore_mm=12; od_mm=32; width_mm=10; seal=ZZ; material=Chrome Steel
+MS-BRG-0101,Deep Groove Ball Bearing 6201-2RS,Bearings,145,305,designation=6201-2RS; size=12mm bore; bore_mm=12; od_mm=32; width_mm=10; seal=2RS; material=Chrome Steel
+MS-BRG-0102,Deep Groove Ball Bearing 6202-ZZ,Bearings,150,0,designation=6202-ZZ; size=15mm bore; bore_mm=15; od_mm=35; width_mm=11; seal=ZZ; material=Chrome Steel
+MS-BRG-0103,Deep Groove Ball Bearing 6202-2RS,Bearings,165,250,designation=6202-2RS; size=15mm bore; bore_mm=15; od_mm=35; width_mm=11; seal=2RS; material=Chrome Steel
+MS-BRG-0104,Deep Groove Ball Bearing 6203-ZZ,Bearings,160,236,designation=6203-ZZ; size=17mm bore; bore_mm=17; od_mm=40; width_mm=12; seal=ZZ; material=Chrome Steel
+MS-BRG-0105,Deep Groove Ball Bearing 6203-2RS,Bearings,180,102,designation=6203-2RS; size=17mm bore; bore_mm=17; od_mm=40; width_mm=12; seal=2RS; material=Chrome Steel
+MS-BRG-0106,Deep Groove Ball Bearing 6204-ZZ,Bearings,180,233,designation=6204-ZZ; size=20mm bore; bore_mm=20; od_mm=47; width_mm=14; seal=ZZ; material=Chrome Steel
+MS-BRG-0107,Deep Groove Ball Bearing 6204-2RS,Bearings,200,261,designation=6204-2RS; size=20mm bore; bore_mm=20; od_mm=47; width_mm=14; seal=2RS; material=Chrome Steel
+MS-BRG-0108,Deep Groove Ball Bearing 6205-ZZ,Bearings,210,250,designation=6205-ZZ; size=25mm bore; bore_mm=25; od_mm=52; width_mm=15; seal=ZZ; material=Chrome Steel
+MS-BRG-0109,Deep Groove Ball Bearing 6205-2RS,Bearings,230,180,designation=6205-2RS; size=25mm bore; bore_mm=25; od_mm=52; width_mm=15; seal=2RS; material=Chrome Steel
+MS-BRG-0110,Deep Groove Ball Bearing 6206-ZZ,Bearings,240,63,designation=6206-ZZ; size=30mm bore; bore_mm=30; od_mm=62; width_mm=16; seal=ZZ; material=Chrome Steel
+MS-BRG-0111,Deep Groove Ball Bearing 6206-2RS,Bearings,265,178,designation=6206-2RS; size=30mm bore; bore_mm=30; od_mm=62; width_mm=16; seal=2RS; material=Chrome Steel
+MS-BRG-0112,Deep Groove Ball Bearing 6207-ZZ,Bearings,270,263,designation=6207-ZZ; size=35mm bore; bore_mm=35; od_mm=72; width_mm=17; seal=ZZ; material=Chrome Steel
+MS-BRG-0113,Deep Groove Ball Bearing 6207-2RS,Bearings,295,215,designation=6207-2RS; size=35mm bore; bore_mm=35; od_mm=72; width_mm=17; seal=2RS; material=Chrome Steel
+MS-BRG-0114,Deep Groove Ball Bearing 6208-ZZ,Bearings,300,291,designation=6208-ZZ; size=40mm bore; bore_mm=40; od_mm=80; width_mm=18; seal=ZZ; material=Chrome Steel
+MS-BRG-0115,Deep Groove Ball Bearing 6208-2RS,Bearings,330,0,designation=6208-2RS; size=40mm bore; bore_mm=40; od_mm=80; width_mm=18; seal=2RS; material=Chrome Steel
+MS-BRG-0116,Deep Groove Ball Bearing 6301-ZZ,Bearings,185,139,designation=6301-ZZ; size=12mm bore; bore_mm=12; od_mm=37; width_mm=12; seal=ZZ; material=Chrome Steel
+MS-BRG-0117,Deep Groove Ball Bearing 6301-2RS,Bearings,205,216,designation=6301-2RS; size=12mm bore; bore_mm=12; od_mm=37; width_mm=12; seal=2RS; material=Chrome Steel
+MS-BRG-0118,Deep Groove Ball Bearing 6302-ZZ,Bearings,210,37,designation=6302-ZZ; size=15mm bore; bore_mm=15; od_mm=42; width_mm=13; seal=ZZ; material=Chrome Steel
+MS-BRG-0119,Deep Groove Ball Bearing 6302-2RS,Bearings,230,287,designation=6302-2RS; size=15mm bore; bore_mm=15; od_mm=42; width_mm=13; seal=2RS; material=Chrome Steel
+MS-BRG-0120,Deep Groove Ball Bearing 6303-ZZ,Bearings,225,37,designation=6303-ZZ; size=17mm bore; bore_mm=17; od_mm=47; width_mm=14; seal=ZZ; material=Chrome Steel
+MS-BRG-0121,Deep Groove Ball Bearing 6303-2RS,Bearings,250,195,designation=6303-2RS; size=17mm bore; bore_mm=17; od_mm=47; width_mm=14; seal=2RS; material=Chrome Steel
+MS-BRG-0122,Deep Groove Ball Bearing 6304-ZZ,Bearings,250,265,designation=6304-ZZ; size=20mm bore; bore_mm=20; od_mm=52; width_mm=15; seal=ZZ; material=Chrome Steel
+MS-BRG-0123,Deep Groove Ball Bearing 6304-2RS,Bearings,275,399,designation=6304-2RS; size=20mm bore; bore_mm=20; od_mm=52; width_mm=15; seal=2RS; material=Chrome Steel
+MS-BRG-0124,Deep Groove Ball Bearing 6305-ZZ,Bearings,295,0,designation=6305-ZZ; size=25mm bore; bore_mm=25; od_mm=62; width_mm=17; seal=ZZ; material=Chrome Steel
+MS-BRG-0125,Deep Groove Ball Bearing 6305-2RS,Bearings,325,77,designation=6305-2RS; size=25mm bore; bore_mm=25; od_mm=62; width_mm=17; seal=2RS; material=Chrome Steel
+MS-CHM-0100,PTFE Thread Seal Tape 12mm x 10m,Chemicals,35,51,pack=1 roll; hazmat=no
+MS-CHM-0101,PTFE Thread Seal Tape 19mm x 15m,Chemicals,70,355,pack=1 roll; hazmat=no
+MS-CHM-0102,Anaerobic Pipe Thread Sealant 50ml,Chemicals,420,204,pack=50ml; hazmat=no
+MS-CHM-0103,Liquid Gasket Maker 100g,Chemicals,260,330,pack=100g; hazmat=no
+MS-CHM-0104,Industrial Degreaser 5L,Chemicals,1150,398,pack=5L; hazmat=yes; un_number=UN1993; hazard_class=3 flammable liquid
+MS-CHM-0105,Acetone Technical Grade 5L,Chemicals,980,287,pack=5L; hazmat=yes; un_number=UN1090; hazard_class=3 flammable liquid
+MS-CHM-0106,Spray Paint Aerosol Red Oxide 400ml,Chemicals,190,0,pack=400ml; hazmat=yes; un_number=UN1950; hazard_class=2.1 flammable gas
+MS-CHM-0107,Rust Remover Phosphoric 1L,Chemicals,340,12,pack=1L; hazmat=yes; un_number=UN1805; hazard_class=8 corrosive
+MS-CHM-0108,Hydrochloric Acid 30% 5L,Chemicals,520,157,pack=5L; hazmat=yes; un_number=UN1789; hazard_class=8 corrosive
+MS-CHM-0109,Compressor Oil ISO VG 68 5L,Chemicals,1600,392,pack=5L; hazmat=no
+MS-CHM-0110,Soluble Cutting Oil 5L,Chemicals,1250,60,pack=5L; hazmat=no
+MS-CHM-0111,Lithium Grease EP2 1kg,Chemicals,380,370,pack=1kg; hazmat=no
+MS-CHM-0112,Epoxy Steel Putty 100g,Chemicals,210,237,pack=100g; hazmat=no
+MS-CHM-0113,NC Thinner 5L,Chemicals,890,163,pack=5L; hazmat=yes; un_number=UN1263; hazard_class=3 flammable liquid
+MS-CHM-0114,Penetrating Oil Spray 400ml,Chemicals,260,48,pack=400ml; hazmat=yes; un_number=UN1950; hazard_class=2.1 flammable gas
+MS-CHM-0115,Pipe Cleaning Flux Paste 250g,Chemicals,180,38,pack=250g; hazmat=no
+MS-FIT-0100,SS304 Union 1in BSP PN16,Fittings,685,367,type=union; size=1in; dn=25; material=SS304; pressure=PN16; thread=BSP
+MS-FIT-0101,Malleable Iron Hex Nipple 2in NPT PN25,Fittings,95,336,type=hex nipple; size=2in; dn=50; material=Malleable Iron; pressure=PN25; thread=NPT
+MS-FIT-0102,Brass Equal Tee 1in NPT PN16,Fittings,285,261,type=equal tee; size=1in; dn=25; material=Brass; pressure=PN16; thread=NPT
+MS-FIT-0103,Brass Union 1in BSP PN16,Fittings,395,37,type=union; size=1in; dn=25; material=Brass; pressure=PN16; thread=BSP
+MS-FIT-0104,Malleable Iron End Cap 1in NPT PN16,Fittings,55,250,type=end cap; size=1in; dn=25; material=Malleable Iron; pressure=PN16; thread=NPT
+MS-FIT-0105,CPVC Union 1/2in solvent weld PN16,Fittings,40,184,type=union; size=1/2in; dn=15; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0106,Brass 90deg Elbow 1/2in NPT PN25,Fittings,130,36,type=90deg elbow; size=1/2in; dn=15; material=Brass; pressure=PN25; thread=NPT
+MS-FIT-0107,SS304 Equal Tee 1-1/2in BSP PN25,Fittings,760,254,type=equal tee; size=1-1/2in; dn=40; material=SS304; pressure=PN25; thread=BSP
+MS-FIT-0108,CPVC Hex Nipple 1/2in solvent weld PN16,Fittings,15,43,type=hex nipple; size=1/2in; dn=15; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0109,Brass Hex Nipple 1/2in BSP PN16,Fittings,65,47,type=hex nipple; size=1/2in; dn=15; material=Brass; pressure=PN16; thread=BSP
+MS-FIT-0110,SS304 Equal Tee 1/2in BSP PN25,Fittings,295,361,type=equal tee; size=1/2in; dn=15; material=SS304; pressure=PN25; thread=BSP
+MS-FIT-0111,SS304 Union 3/4in NPT PN16,Fittings,490,0,type=union; size=3/4in; dn=20; material=SS304; pressure=PN16; thread=NPT
+MS-FIT-0112,Malleable Iron Plug 2in BSP PN25,Fittings,75,298,type=plug; size=2in; dn=50; material=Malleable Iron; pressure=PN25; thread=BSP
+MS-FIT-0113,CPVC Hex Nipple 3/4in solvent weld PN16,Fittings,20,53,type=hex nipple; size=3/4in; dn=20; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0114,Malleable Iron Socket 1/2in BSP PN16,Fittings,30,70,type=socket; size=1/2in; dn=15; material=Malleable Iron; pressure=PN16; thread=BSP
+MS-FIT-0115,Malleable Iron Plug 3/4in NPT PN25,Fittings,40,223,type=plug; size=3/4in; dn=20; material=Malleable Iron; pressure=PN25; thread=NPT
+MS-FIT-0116,SS304 Socket 1/2in BSP PN16,Fittings,135,326,type=socket; size=1/2in; dn=15; material=SS304; pressure=PN16; thread=BSP
+MS-FIT-0117,CPVC Equal Tee 3/4in solvent weld PN16,Fittings,40,277,type=equal tee; size=3/4in; dn=20; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0118,CPVC Union 1in solvent weld PN16,Fittings,80,236,type=union; size=1in; dn=25; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0119,Malleable Iron End Cap 3/4in BSP PN16,Fittings,40,311,type=end cap; size=3/4in; dn=20; material=Malleable Iron; pressure=PN16; thread=BSP
+MS-FIT-0120,Brass End Cap 2in NPT PN25,Fittings,225,166,type=end cap; size=2in; dn=50; material=Brass; pressure=PN25; thread=NPT
+MS-FIT-0121,CPVC End Cap 2in solvent weld PN16,Fittings,40,40,type=end cap; size=2in; dn=50; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0122,SS304 Union 3/4in BSP PN16,Fittings,490,388,type=union; size=3/4in; dn=20; material=SS304; pressure=PN16; thread=BSP
+MS-FIT-0123,SS304 Hex Nipple 1-1/2in BSP PN16,Fittings,295,400,type=hex nipple; size=1-1/2in; dn=40; material=SS304; pressure=PN16; thread=BSP
+MS-FIT-0124,SS304 Hex Nipple 2in NPT PN25,Fittings,390,118,type=hex nipple; size=2in; dn=50; material=SS304; pressure=PN25; thread=NPT
+MS-FIT-0125,Brass Union 1/2in NPT PN16,Fittings,200,51,type=union; size=1/2in; dn=15; material=Brass; pressure=PN16; thread=NPT
+MS-FIT-0126,CPVC 90deg Elbow 2in solvent weld PN16,Fittings,65,98,type=90deg elbow; size=2in; dn=50; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0127,Malleable Iron 90deg Elbow 1in NPT PN25,Fittings,110,90,type=90deg elbow; size=1in; dn=25; material=Malleable Iron; pressure=PN25; thread=NPT
+MS-FIT-0128,SS304 Hex Nipple 1in BSP PN25,Fittings,275,0,type=hex nipple; size=1in; dn=25; material=SS304; pressure=PN25; thread=BSP
+MS-FIT-0129,CPVC Union 1-1/2in solvent weld PN16,Fittings,105,314,type=union; size=1-1/2in; dn=40; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FIT-0130,SS304 Socket 1-1/2in BSP PN16,Fittings,340,26,type=socket; size=1-1/2in; dn=40; material=SS304; pressure=PN16; thread=BSP
+MS-FIT-0131,Malleable Iron Hex Nipple 1/2in NPT PN25,Fittings,30,371,type=hex nipple; size=1/2in; dn=15; material=Malleable Iron; pressure=PN25; thread=NPT
+MS-FIT-0132,SS304 Socket 2in NPT PN16,Fittings,380,242,type=socket; size=2in; dn=50; material=SS304; pressure=PN16; thread=NPT
+MS-FIT-0133,SS304 Socket 3/4in NPT PN25,Fittings,230,0,type=socket; size=3/4in; dn=20; material=SS304; pressure=PN25; thread=NPT
+MS-FIT-0134,CPVC Plug 3/4in solvent weld PN16,Fittings,15,145,type=plug; size=3/4in; dn=20; material=CPVC; pressure=PN16; thread=solvent weld
+MS-FST-0100,Hex Nut M10 MS Zinc Plated (pack of 100),Fasteners,225,234,type=hex nut; size=M10; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0101,Spring Washer M10 SS304 (pack of 100),Fasteners,385,258,type=spring washer; size=M10; material=SS304; thread=metric coarse; pack=100
+MS-FST-0102,Hex Nut M8 HT Grade 8.8 (pack of 100),Fasteners,240,332,type=hex nut; size=M8; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0103,Spring Washer M12 SS304 (pack of 100),Fasteners,565,132,type=spring washer; size=M12; material=SS304; thread=metric coarse; pack=100
+MS-FST-0104,Spring Washer M16 MS Zinc Plated (pack of 100),Fasteners,320,169,type=spring washer; size=M16; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0105,Hex Nut M16 HT Grade 8.8 (pack of 100),Fasteners,960,292,type=hex nut; size=M16; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0106,Stud Bolt M20x40 HT Grade 8.8 (pack of 100),Fasteners,4990,125,type=stud bolt; size=M20; length_mm=40; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0107,Spring Washer M8 HT Grade 8.8 (pack of 100),Fasteners,130,68,type=spring washer; size=M8; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0108,Plain Washer M16 HT Grade 8.8 (pack of 100),Fasteners,385,70,type=plain washer; size=M16; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0109,Stud Bolt M16x50 MS Zinc Plated (pack of 100),Fasteners,2400,88,type=stud bolt; size=M16; length_mm=50; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0110,Hex Bolt M12x100 SS304 (pack of 100),Fasteners,6335,376,type=hex bolt; size=M12; length_mm=100; material=SS304; thread=metric coarse; pack=100
+MS-FST-0111,Anchor Fastener M10x100 HT Grade 8.8 (pack of 100),Fasteners,8640,371,type=anchor fastener; size=M10; length_mm=100; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0112,Hex Nut M20 SS304 (pack of 100),Fasteners,3120,257,type=hex nut; size=M20; material=SS304; thread=metric coarse; pack=100
+MS-FST-0113,Hex Bolt M20x100 SS304 (pack of 100),Fasteners,18720,134,type=hex bolt; size=M20; length_mm=100; material=SS304; thread=metric coarse; pack=100
+MS-FST-0114,Anchor Fastener M8x40 SS304 (pack of 100),Fasteners,4610,84,type=anchor fastener; size=M8; length_mm=40; material=SS304; thread=metric coarse; pack=100
+MS-FST-0115,Spring Washer M10 HT Grade 8.8 (pack of 100),Fasteners,190,316,type=spring washer; size=M10; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0116,Spring Washer M12 MS Zinc Plated (pack of 100),Fasteners,175,79,type=spring washer; size=M12; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0117,Spring Washer M12 HT Grade 8.8 (pack of 100),Fasteners,280,151,type=spring washer; size=M12; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0118,Plain Washer M8 HT Grade 8.8 (pack of 100),Fasteners,95,222,type=plain washer; size=M8; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0119,Hex Bolt M12x40 MS Zinc Plated (pack of 100),Fasteners,790,269,type=hex bolt; size=M12; length_mm=40; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0120,Anchor Fastener M8x40 MS Zinc Plated (pack of 100),Fasteners,1440,11,type=anchor fastener; size=M8; length_mm=40; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0121,Stud Bolt M10x50 MS Zinc Plated (pack of 100),Fasteners,900,162,type=stud bolt; size=M10; length_mm=50; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0122,Spring Washer M8 SS304 (pack of 100),Fasteners,255,306,type=spring washer; size=M8; material=SS304; thread=metric coarse; pack=100
+MS-FST-0123,Hex Nut M16 SS304 (pack of 100),Fasteners,1920,260,type=hex nut; size=M16; material=SS304; thread=metric coarse; pack=100
+MS-FST-0124,Plain Washer M12 MS Zinc Plated (pack of 100),Fasteners,130,238,type=plain washer; size=M12; material=MS Zinc Plated; thread=metric coarse; pack=100
+MS-FST-0125,Stud Bolt M10x40 HT Grade 8.8 (pack of 100),Fasteners,1150,186,type=stud bolt; size=M10; length_mm=40; material=HT Grade 8.8; thread=metric coarse; pack=100
+MS-FST-0126,Hex Bolt M12x40 SS304 (pack of 100),Fasteners,2535,400,type=hex bolt; size=M12; length_mm=40; material=SS304; thread=metric coarse; pack=100
+MS-FST-0127,Anchor Fastener M16x100 SS304 (pack of 100),Fasteners,46080,243,type=anchor fastener; size=M16; length_mm=100; material=SS304; thread=metric coarse; pack=100
+MS-FST-0128,Hex Nut M8 SS304 (pack of 100),Fasteners,480,106,type=hex nut; size=M8; material=SS304; thread=metric coarse; pack=100
+MS-FST-0129,Anchor Fastener M8x50 SS304 (pack of 100),Fasteners,5760,132,type=anchor fastener; size=M8; length_mm=50; material=SS304; thread=metric coarse; pack=100
+MS-PIP-0100,GI Pipe 1-1/2in PN25 NPT 6m,Pipes,2050,398,size=1-1/2in; dn=40; material=GI; pressure=PN25; thread=NPT; length=6m
+MS-PIP-0101,SS304 Pipe 2in PN40 BSP 6m,Pipes,7800,253,size=2in; dn=50; material=SS304; pressure=PN40; thread=BSP; length=6m
+MS-PIP-0102,SS304 Pipe 4in PN40 BSP 6m,Pipes,20280,261,size=4in; dn=100; material=SS304; pressure=PN40; thread=BSP; length=6m
+MS-PIP-0103,SS304 Pipe 1-1/2in PN40 plain end 6m,Pipes,7020,18,size=1-1/2in; dn=40; material=SS304; pressure=PN40; thread=plain end; length=6m
+MS-PIP-0104,GI Pipe 3in PN25 BSP 6m,Pipes,4105,123,size=3in; dn=80; material=GI; pressure=PN25; thread=BSP; length=6m
+MS-PIP-0105,GI Pipe 4in PN25 BSP 6m,Pipes,5930,134,size=4in; dn=100; material=GI; pressure=PN25; thread=BSP; length=6m
+MS-PIP-0106,MS ERW Pipe 1in PN16 plain end 6m,Pipes,1050,307,size=1in; dn=25; material=Mild Steel; pressure=PN16; thread=plain end; length=6m
+MS-PIP-0107,SS304 Pipe 1-1/2in PN40 BSP 6m,Pipes,7020,293,size=1-1/2in; dn=40; material=SS304; pressure=PN40; thread=BSP; length=6m
+MS-PIP-0108,GI Pipe 3/4in PN16 BSP 6m,Pipes,950,227,size=3/4in; dn=20; material=GI; pressure=PN16; thread=BSP; length=6m
+MS-PIP-0109,CPVC Pipe 4in PN10 solvent weld 6m,Pipes,2105,291,size=4in; dn=100; material=CPVC; pressure=PN10; thread=solvent weld; length=6m
+MS-PIP-0110,MS ERW Pipe 3in PN25 plain end 6m,Pipes,3240,369,size=3in; dn=80; material=Mild Steel; pressure=PN25; thread=plain end; length=6m
+MS-PIP-0111,MS ERW Pipe 3/4in PN16 plain end 6m,Pipes,750,166,size=3/4in; dn=20; material=Mild Steel; pressure=PN16; thread=plain end; length=6m
+MS-PIP-0112,GI Pipe 2in PN16 BSP 6m,Pipes,1900,0,size=2in; dn=50; material=GI; pressure=PN16; thread=BSP; length=6m
+MS-PIP-0113,GI Pipe 1/2in PN16 BSP 6m,Pipes,665,171,size=1/2in; dn=15; material=GI; pressure=PN16; thread=BSP; length=6m
+MS-PIP-0114,GI Pipe 1/2in PN25 BSP 6m,Pipes,800,284,size=1/2in; dn=15; material=GI; pressure=PN25; thread=BSP; length=6m
+MS-PIP-0115,MS ERW Pipe 1in PN25 plain end 6m,Pipes,1260,363,size=1in; dn=25; material=Mild Steel; pressure=PN25; thread=plain end; length=6m
+MS-PIP-0116,CPVC Pipe 4in PN16 solvent weld 6m,Pipes,2340,120,size=4in; dn=100; material=CPVC; pressure=PN16; thread=solvent weld; length=6m
+MS-PIP-0117,GI Pipe 1/2in PN25 NPT 6m,Pipes,800,151,size=1/2in; dn=15; material=GI; pressure=PN25; thread=NPT; length=6m
+MS-PIP-0118,CPVC Pipe 1-1/2in PN16 solvent weld 6m,Pipes,810,399,size=1-1/2in; dn=40; material=CPVC; pressure=PN16; thread=solvent weld; length=6m
+MS-PIP-0119,CPVC Pipe 3/4in PN16 solvent weld 6m,Pipes,450,154,size=3/4in; dn=20; material=CPVC; pressure=PN16; thread=solvent weld; length=6m
+MS-PIP-0120,CPVC Pipe 1/2in PN10 solvent weld 6m,Pipes,285,109,size=1/2in; dn=15; material=CPVC; pressure=PN10; thread=solvent weld; length=6m
+MS-PIP-0121,GI Pipe 2in PN25 BSP 6m,Pipes,2280,194,size=2in; dn=50; material=GI; pressure=PN25; thread=BSP; length=6m
+MS-PIP-0122,CPVC Pipe 1in PN10 solvent weld 6m,Pipes,565,17,size=1in; dn=25; material=CPVC; pressure=PN10; thread=solvent weld; length=6m
+MS-PIP-0123,CPVC Pipe 2in PN10 solvent weld 6m,Pipes,810,74,size=2in; dn=50; material=CPVC; pressure=PN10; thread=solvent weld; length=6m
+MS-PIP-0124,MS ERW Pipe 2in PN25 plain end 6m,Pipes,1800,37,size=2in; dn=50; material=Mild Steel; pressure=PN25; thread=plain end; length=6m
+MS-PMP-0100,Monoblock Pump 1.5HP single-phase SS304,Pumps,9960,22,type=monoblock pump; power_hp=1.5; kw=1.12; phase=single; size=1-1/2in; material=SS304; head_m=27; thread=BSP
+MS-PMP-0101,Monoblock Pump 7.5HP three-phase Cast Iron,Pumps,22555,17,type=monoblock pump; power_hp=7.5; kw=5.59; phase=three; size=3in; material=Cast Iron; head_m=63; thread=BSP
+MS-PMP-0102,Openwell Submersible Pump 1HP single-phase Cast Iron,Pumps,6300,19,type=openwell submersible pump; power_hp=1; kw=0.75; phase=single; size=1in; material=Cast Iron; head_m=24; thread=BSP
+MS-PMP-0103,Self-Priming Pump 0.5HP single-phase Cast Iron,Pumps,3100,6,type=self-priming pump; power_hp=0.5; kw=0.37; phase=single; size=1in; material=Cast Iron; head_m=21; thread=BSP
+MS-PMP-0104,Self-Priming Pump 2HP single-phase Cast Iron,Pumps,9400,6,type=self-priming pump; power_hp=2; kw=1.49; phase=single; size=1-1/2in; material=Cast Iron; head_m=30; thread=BSP
+MS-PMP-0105,Borewell Submersible Pump 2HP single-phase Cast Iron,Pumps,14105,0,type=borewell submersible pump; power_hp=2; kw=1.49; phase=single; size=1-1/2in; material=Cast Iron; head_m=30; thread=BSP
+MS-PMP-0106,Borewell Submersible Pump 2HP single-phase SS304,Pumps,22565,11,type=borewell submersible pump; power_hp=2; kw=1.49; phase=single; size=1-1/2in; material=SS304; head_m=30; thread=BSP
+MS-PMP-0107,Self-Priming Pump 1HP single-phase Cast Iron,Pumps,5400,0,type=self-priming pump; power_hp=1; kw=0.75; phase=single; size=1in; material=Cast Iron; head_m=24; thread=BSP
+MS-PMP-0108,Monoblock Pump 7.5HP three-phase SS304,Pumps,36090,16,type=monoblock pump; power_hp=7.5; kw=5.59; phase=three; size=3in; material=SS304; head_m=63; thread=BSP
+MS-PMP-0109,Self-Priming Pump 1HP single-phase SS304,Pumps,8640,24,type=self-priming pump; power_hp=1; kw=0.75; phase=single; size=1in; material=SS304; head_m=24; thread=BSP
+MS-PMP-0110,Monoblock Pump 3HP three-phase Cast Iron,Pumps,10835,14,type=monoblock pump; power_hp=3; kw=2.24; phase=three; size=2in; material=Cast Iron; head_m=36; thread=BSP
+MS-PMP-0111,Monoblock Pump 2HP single-phase Cast Iron,Pumps,7835,18,type=monoblock pump; power_hp=2; kw=1.49; phase=single; size=1-1/2in; material=Cast Iron; head_m=30; thread=BSP
+MS-PMP-0112,Borewell Submersible Pump 5HP three-phase SS304,Pumps,46965,16,type=borewell submersible pump; power_hp=5; kw=3.73; phase=three; size=2in; material=SS304; head_m=48; thread=BSP
+MS-PMP-0113,Borewell Submersible Pump 3HP three-phase SS304,Pumps,31210,3,type=borewell submersible pump; power_hp=3; kw=2.24; phase=three; size=2in; material=SS304; head_m=36; thread=BSP
+MS-PMP-0114,Borewell Submersible Pump 1HP single-phase SS304,Pumps,12960,25,type=borewell submersible pump; power_hp=1; kw=0.75; phase=single; size=1in; material=SS304; head_m=24; thread=BSP
+MS-PMP-0115,Borewell Submersible Pump 1.5HP single-phase Cast Iron,Pumps,11205,10,type=borewell submersible pump; power_hp=1.5; kw=1.12; phase=single; size=1-1/2in; material=Cast Iron; head_m=27; thread=BSP
+MS-PMP-0116,Openwell Submersible Pump 7.5HP three-phase SS304,Pumps,50525,0,type=openwell submersible pump; power_hp=7.5; kw=5.59; phase=three; size=3in; material=SS304; head_m=63; thread=BSP
+MS-PMP-0117,Self-Priming Pump 1.5HP single-phase SS304,Pumps,11950,23,type=self-priming pump; power_hp=1.5; kw=1.12; phase=single; size=1-1/2in; material=SS304; head_m=27; thread=BSP
+MS-PMP-0118,Monoblock Pump 5HP three-phase SS304,Pumps,26090,20,type=monoblock pump; power_hp=5; kw=3.73; phase=three; size=2in; material=SS304; head_m=48; thread=BSP
+MS-PMP-0119,Openwell Submersible Pump 3HP three-phase Cast Iron,Pumps,15170,2,type=openwell submersible pump; power_hp=3; kw=2.24; phase=three; size=2in; material=Cast Iron; head_m=36; thread=BSP
+MS-SAF-0100,Safety Helmet Ratchet Type White,Safety,260,129,size=free; material=HDPE; standard=IS 2925
+MS-SAF-0101,Safety Helmet Ratchet Type Yellow,Safety,260,220,size=free; material=HDPE; standard=IS 2925
+MS-SAF-0102,Safety Helmet Ratchet Type Red,Safety,260,0,size=free; material=HDPE; standard=IS 2925
+MS-SAF-0103,Nitrile Coated Gloves Size M,Safety,85,371,size=M; material=nitrile; standard=EN 388
+MS-SAF-0104,Nitrile Coated Gloves Size L,Safety,85,205,size=L; material=nitrile; standard=EN 388
+MS-SAF-0105,Nitrile Coated Gloves Size XL,Safety,85,349,size=XL; material=nitrile; standard=EN 388
+MS-SAF-0106,Safety Shoes Steel Toe Size 7,Safety,1450,343,size=7; material=leather/PU; standard=IS 15298
+MS-SAF-0107,Safety Shoes Steel Toe Size 8,Safety,1450,263,size=8; material=leather/PU; standard=IS 15298
+MS-SAF-0108,Safety Shoes Steel Toe Size 9,Safety,1450,74,size=9; material=leather/PU; standard=IS 15298
+MS-SAF-0109,Safety Shoes Steel Toe Size 10,Safety,1450,312,size=10; material=leather/PU; standard=IS 15298
+MS-SAF-0110,Leather Welding Gloves 14in,Safety,240,61,size=free; material=split leather
+MS-SAF-0111,Safety Goggles Anti-Fog,Safety,150,235,size=free; material=polycarbonate; standard=IS 5983
+MS-SAF-0112,Ear Muff 27dB,Safety,420,243,size=free; material=ABS; rating=27dB
+MS-SAF-0113,Reflective Safety Vest,Safety,180,0,size=free; material=polyester
+MS-SAF-0114,Full Body Harness Double Lanyard,Safety,2850,345,size=free; material=polyester webbing; standard=IS 3521
+MS-SAF-0115,Face Shield with Visor,Safety,320,48,size=free; material=polycarbonate
+MS-SAF-0116,N95 Respirator Mask (pack of 20),Safety,900,145,size=free; material=non-woven; pack=20
+MS-SAF-0117,Chemical Splash Apron PVC,Safety,380,364,size=free; material=PVC
+MS-VLV-0100,Ball Valve 1/2in SS304 BSP PN16,Valves,915,16,type=ball valve; size=1/2in; dn=15; material=SS304; pressure=PN16; thread=BSP; end=threaded
+MS-VLV-0101,Gate Valve 3in Brass Flanged PN10,Valves,3665,260,type=gate valve; size=3in; dn=80; material=Brass; pressure=PN10; thread=n/a; end=flanged
+MS-VLV-0102,Non-Return Valve 1/2in Brass BSP PN10,Valves,500,195,type=non-return valve; size=1/2in; dn=15; material=Brass; pressure=PN10; thread=BSP; end=threaded
+MS-VLV-0103,Gate Valve 2in Cast Iron Flanged PN10,Valves,1630,245,type=gate valve; size=2in; dn=50; material=Cast Iron; pressure=PN10; thread=n/a; end=flanged
+MS-VLV-0104,Gate Valve 3in Cast Iron Flanged PN40,Valves,4885,232,type=gate valve; size=3in; dn=80; material=Cast Iron; pressure=PN40; thread=n/a; end=flanged
+MS-VLV-0105,Gate Valve 1-1/2in Cast Iron Flanged PN25,Valves,1955,277,type=gate valve; size=1-1/2in; dn=40; material=Cast Iron; pressure=PN25; thread=n/a; end=flanged
+MS-VLV-0106,Ball Valve 4in Forged Brass Flanged PN25,Valves,6765,148,type=ball valve; size=4in; dn=100; material=Forged Brass; pressure=PN25; thread=n/a; end=flanged
+MS-VLV-0107,Globe Valve 1in Forged Brass NPT PN16,Valves,1840,285,type=globe valve; size=1in; dn=25; material=Forged Brass; pressure=PN16; thread=NPT; end=threaded
+MS-VLV-0108,Ball Valve 1/2in SS316 NPT PN10,Valves,1105,248,type=ball valve; size=1/2in; dn=15; material=SS316; pressure=PN10; thread=NPT; end=threaded
+MS-VLV-0109,Globe Valve 2in SS304 NPT PN10,Valves,3700,384,type=globe valve; size=2in; dn=50; material=SS304; pressure=PN10; thread=NPT; end=threaded
+MS-VLV-0110,Ball Valve 1-1/2in Brass NPT PN25,Valves,1645,175,type=ball valve; size=1-1/2in; dn=40; material=Brass; pressure=PN25; thread=NPT; end=threaded
+MS-VLV-0111,Gate Valve 4in SS304 Flanged PN10,Valves,9530,54,type=gate valve; size=4in; dn=100; material=SS304; pressure=PN10; thread=n/a; end=flanged
+MS-VLV-0112,Gate Valve 4in Brass Flanged PN25,Valves,7055,240,type=gate valve; size=4in; dn=100; material=Brass; pressure=PN25; thread=n/a; end=flanged
+MS-VLV-0113,Globe Valve 1-1/2in SS304 NPT PN16,Valves,3700,247,type=globe valve; size=1-1/2in; dn=40; material=SS304; pressure=PN16; thread=NPT; end=threaded
+MS-VLV-0114,Globe Valve 3/4in SS304 BSP PN10,Valves,1760,352,type=globe valve; size=3/4in; dn=20; material=SS304; pressure=PN10; thread=BSP; end=threaded
+MS-VLV-0115,Gate Valve 3/4in SS316 NPT PN40,Valves,3150,24,type=gate valve; size=3/4in; dn=20; material=SS316; pressure=PN40; thread=NPT; end=threaded
+MS-VLV-0116,Gate Valve 3in SS304 Flanged PN10,Valves,6595,176,type=gate valve; size=3in; dn=80; material=SS304; pressure=PN10; thread=n/a; end=flanged
+MS-VLV-0117,Non-Return Valve 1in Brass NPT PN16,Valves,1170,118,type=non-return valve; size=1in; dn=25; material=Brass; pressure=PN16; thread=NPT; end=threaded
+MS-VLV-0118,Gate Valve 3in SS316 Flanged PN40,Valves,14045,142,type=gate valve; size=3in; dn=80; material=SS316; pressure=PN40; thread=n/a; end=flanged
+MS-VLV-0119,Non-Return Valve 3/4in SS304 BSP PN16,Valves,1435,315,type=non-return valve; size=3/4in; dn=20; material=SS304; pressure=PN16; thread=BSP; end=threaded
+MS-VLV-0120,Globe Valve 3in Cast Iron Flanged PN40,Valves,6105,151,type=globe valve; size=3in; dn=80; material=Cast Iron; pressure=PN40; thread=n/a; end=flanged
+MS-VLV-0121,Non-Return Valve 1in Forged Brass NPT PN16,Valves,1350,274,type=non-return valve; size=1in; dn=25; material=Forged Brass; pressure=PN16; thread=NPT; end=threaded
+MS-VLV-0122,Ball Valve 4in Brass Flanged PN10,Valves,4410,53,type=ball valve; size=4in; dn=100; material=Brass; pressure=PN10; thread=n/a; end=flanged
+MS-VLV-0123,Gate Valve 3in Forged Brass Flanged PN25,Valves,5620,218,type=gate valve; size=3in; dn=80; material=Forged Brass; pressure=PN25; thread=n/a; end=flanged
+MS-VLV-0200,Ball Valve 2in Brass BSP PN16,Valves,1450,140,type=ball valve; size=2in; dn=50; material=Brass; pressure=PN16; thread=BSP; end=threaded
+MS-VLV-0201,Ball Valve 2in Brass NPT PN16,Valves,1525,71,type=ball valve; size=2in; dn=50; material=Brass; pressure=PN16; thread=NPT; end=threaded
+MS-VLV-0202,Ball Valve 2in Brass BSP PN25,Valves,1740,299,type=ball valve; size=2in; dn=50; material=Brass; pressure=PN25; thread=BSP; end=threaded
+MS-VLV-0203,Ball Valve 1-1/2in Brass BSP PN16,Valves,1305,187,type=ball valve; size=1-1/2in; dn=40; material=Brass; pressure=PN16; thread=BSP; end=threaded
+MS-VLV-0204,Ball Valve 2in Forged Brass BSP PN16,Valves,1665,348,type=ball valve; size=2in; dn=50; material=Forged Brass; pressure=PN16; thread=BSP; end=threaded
+MS-VLV-0205,Gate Valve 2in Brass BSP PN16,Valves,1740,269,type=gate valve; size=2in; dn=50; material=Brass; pressure=PN16; thread=BSP; end=threaded

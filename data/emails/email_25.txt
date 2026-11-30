@@ -1,0 +1,26 @@
+From: V. Ramakrishna <rk@godavariirrigation.example>
+To: orders@meridiansupply.example
+Date: Sat, 28 Nov 2026 10:50 +0530
+Subject: RE: Quotation - 2 inch brass ball valves
+
+Hi,
+
+Thanks for the quote below. Please go ahead, same quantity, but make the valves NPT thread instead
+of BSP. Keep everything else the same (2 inch, brass, PN25).
+
+Regards,
+V. Ramakrishna
+Godavari Irrigation Solutions, Rajahmundry
+
+> From: Customer Operations <orders@meridiansupply.example>
+> Sent: Wed, 25 Nov 2026 12:00 +0530
+> Subject: Quotation - 2 inch brass ball valves
+>
+> Dear Mr Ramakrishna,
+>
+> As requested, our quotation:
+>   MS-VLV-0202  Ball Valve 2in Brass BSP PN25   26 nos x Rs 1,740.00 = Rs 45,240.00
+>   GST 18% Rs 8,143.20   Total Rs 53,383.20
+> Valid for 15 days.
+>
+> Customer Operations, Meridian Supply Co.

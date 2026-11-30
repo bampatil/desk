@@ -1,0 +1,17 @@
+From: Neha Rawat <purchase@doonvalleyhospitality.example>
+To: orders@meridiansupply.example
+Date: Thu, 26 Nov 2026 16:40 +0530
+Subject: Safety items + GSTIN change
+
+Hello,
+
+Please send:
+- Safety helmets, yellow - 20 nos
+- Nitrile coated gloves, size L - 50 pairs
+
+Also, we have a new GSTIN after our restructuring: 05ABCDE1234F2Z7. Please bill this order on the new
+GSTIN.
+
+Thanks,
+Neha Rawat
+Doon Valley Hospitality, Dehradun

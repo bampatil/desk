@@ -1,0 +1,16 @@
+From: Farhan Qureshi <projects@peninsulabuilders.example>
+To: orders@meridiansupply.example
+Date: Sat, 28 Nov 2026 13:10 +0530
+Subject: Return of SS unions - wrong thread
+
+Hello,
+
+On order MS-10468 we received 100 nos SS304 unions 3/4 inch. Our plumber opened the boxes and found
+they are NPT thread, but our site needs BSP. Nothing has been installed. We want to return all 100
+opened unions and get the correct BSP ones instead.
+
+As far as I remember your policy allows opened items back with a small restocking charge. Please
+arrange pickup.
+
+Farhan Qureshi
+Project Engineer, Peninsula Builders, Mumbai

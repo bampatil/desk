@@ -1,0 +1,18 @@
+From: Hitesh Patel <hitesh@shreeganeshengg.example>
+To: orders@meridiansupply.example
+Date: Fri, 27 Nov 2026 17:48 +0530
+Subject: Repeat order - same as last time
+
+Dear Sir,
+
+Please send same as last time. Same quantities. Send by Blue Dart as always, our site cannot wait
+for surface transport.
+
+Kindly send proforma with today's rates before dispatch.
+
+Thanks & regards,
+Hitesh Patel
+Shree Ganesh Engineering Works
+Aji GIDC, Rajkot 360003
+M: +91 55502 77310
+GSTIN 24CWQGX2344H1Z3

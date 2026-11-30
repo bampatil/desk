@@ -1,0 +1,13 @@
+From: Pooja Deshpande <accounts@apexindustries.example>
+To: orders@meridiansupply.example
+Date: Fri, 27 Nov 2026 17:05 +0530
+Subject: Unknown order MS-10198 on our account
+
+Hello,
+
+Our account statement on your portal shows an order MS-10198 from August that nobody at Apex
+placed. Please remove it from our account, and confirm we will not be billed for it.
+
+Regards,
+Pooja Deshpande
+Accounts, Apex Industries, Pune

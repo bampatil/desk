@@ -1,0 +1,15 @@
+From: R. Senthil Kumar <procurement@kaverifab.example>
+To: orders@meridiansupply.example
+Date: Fri, 27 Nov 2026 09:25 +0530
+Subject: Invoice copy MS-10450 and payment terms
+
+Dear Sir,
+
+Please send a copy of the tax invoice for order MS-10450 (stud bolts). Also please confirm that our
+payment terms are Net 30 days, our accounts team is asking.
+
+Thanks and regards,
+R. Senthil Kumar
+Procurement, Kaveri Fabricators
+Tel: +91 55503 41289
+GSTIN: 33QLRXM4712V1Z8

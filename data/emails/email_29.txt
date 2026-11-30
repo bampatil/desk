@@ -1,0 +1,13 @@
+From: Sales Desk <sales@bestbearings-trading.example>
+To: orders@meridiansupply.example
+Date: Thu, 26 Nov 2026 09:00 +0530
+Subject: Partnership offer - bearings at lowest prices
+
+Dear Purchase Head,
+
+We are a leading importer of deep groove ball bearings (6200, 6300 series) and can supply at prices
+20% below market. Please share your monthly requirement and we will send our price list.
+
+Best regards,
+Sales Desk
+Best Bearings Trading Co.

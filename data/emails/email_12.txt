@@ -1,0 +1,18 @@
+From: K. Srinivas Rao <purchase@deccanhydraulics.example>
+To: orders@meridiansupply.example
+Date: Sat, 28 Nov 2026 09:55 +0530
+Subject: Cancel MS-10499 and new requirement
+
+Dear Team,
+
+Please cancel our order MS-10499 (SS hex nipples). The customer changed the design.
+
+Instead please quote:
+- MS-FIT-0123  SS304 hex nipple 1-1/2 inch BSP : 30 nos
+- MS-FIT-0130  SS304 socket 1-1/2 inch BSP : 30 nos
+
+Together this is 60 pieces, so please apply your bulk discount.
+
+Regards,
+K. Srinivas Rao
+Deccan Hydraulics, Hyderabad

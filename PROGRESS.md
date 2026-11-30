@@ -1,0 +1,32 @@
+# PROGRESS.md · Desk
+
+Deadline: **2 Dec 2026**. In scope: Ch 0–7 + unique feature (enquiry → approved quote).
+Status values: `todo` · `in progress` · `done` (Done-when met AND Break it written up in NOTES.md)
+
+| #  | Challenge                     | Status | Date | Tag    | Key metric (fill in)                          |
+|----|-------------------------------|--------|------|--------|-----------------------------------------------|
+| 0  | Setup + seed data             | todo   |      | ch00   | 200 SKUs, 500 orders, 10 traps in ANSWER_KEY  |
+| 1  | One call                      | todo   |      | ch01   | avg latency ___ ms, tokens/call ___           |
+| 2  | Conversation                  | todo   |      | ch02   | tokens at turn 40 ___ ; turn-2 recall yes/no  |
+| 3  | Structured outputs            | todo   |      | ch03   | valid ___% ; field accuracy ___% ; fake SKUs ___ |
+| 4  | Naive RAG                     | todo   |      | ch04   | citations correct ___/10                      |
+| 5  | Advanced RAG, measured        | todo   |      | ch05   | recall@5 ___ (target ≥ 0.85) ; SKU match ___% |
+| 6  | Tool calling                  | todo   |      | ch06   | tool calls correct ___/10                     |
+| 7  | Agent loop                    | todo   |      | ch07   | Apex task steps ___ ; quote correct yes/no    |
+| U  | Unique: enquiry → quote       | todo   |      | demo   | quotes correct ___/10 ; minutes saved ___     |
+| 8  | MCP                           | future |      |        |                                               |
+| 9  | Context + memory              | future |      |        |                                               |
+| 10 | Harness                       | future |      |        |                                               |
+| 11 | Durable workflows             | future |      |        |                                               |
+| 12 | Multi-agent                   | future |      |        |                                               |
+| 13 | Evals + observability         | future |      |        |                                               |
+| 14 | Security + guardrails         | future |      |        |                                               |
+| 15 | Production capstone           | future |      |        |                                               |
+
+## Spend
+| Provider | Calls | Tokens in | Tokens out | Est. cost |
+|----------|-------|-----------|------------|-----------|
+| groq     |       |           |            | $0        |
+| azure    |       |           |            |           |
+| bedrock  |       |           |            |           |
+(Fill from `desk usage`.)

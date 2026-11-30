@@ -1,0 +1,17 @@
+From: Nisha Shah <accounts@shreeganeshengg.example>
+To: orders@meridiansupply.example
+Date: Thu, 26 Nov 2026 12:30 +0530
+Subject: Invoice for MS-10477 - bulk discount not given
+
+Dear Meridian team,
+
+While checking the invoice for order MS-10477 we found that the 100 pairs of steel toe safety shoes
+(size 7) have been billed at the full rate of Rs 1,450 per pair. As per your bulk pricing, orders of
+50 or more should get 12% discount.
+
+Please refund the difference to our bank account at the earliest.
+
+Regards,
+Nisha Shah
+Accounts, Shree Ganesh Engineering Works
+GSTIN 24CWQGX2344H1Z3
