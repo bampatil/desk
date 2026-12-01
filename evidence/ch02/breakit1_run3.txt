@@ -1,0 +1,29 @@
+Break it #1, run 3 (groq / openai/gpt-oss-120b, desk chat, 2026-12-01)
+Input: emails 01-05 + "List the order lines (customer, product, qty) for each email." in one """ block.
+Same chat, no /reset: this was turn 3, so the model saw its 2 earlier answer(s) in history.
+Copied exactly from sessions/ch2_breakit1_run3.json (last assistant message).
+
+--- Desk's answer ---
+
+**Summary of the order‑line information that can be extracted from each of the six e‑mails**
+
+| # | Email (date & sender) | Customer (company) | Order ID (if any) | Product(s) mentioned | Quantity |
+|---|-----------------------|--------------------|-------------------|----------------------|----------|
+| 1 | 28 Nov 2026 09:12 – Sandeep Kulkarni (Apex Industries) | Apex Industries | **MS10422** | *Not specified in the message* | – |
+| 2 | 28 Nov 2026 09:40 – Sandeep Kulkarni (Apex Industries) | Apex Industries | **MS‑10463** | 6202 bearing (type 6202) | *Quantity not given* |
+|   |                       |                    |                   | 1 HP self‑priming pump | **2** units |
+| 3 | 28 Nov 2026 11:05 – Meera Joshi (Apex Industries) | Apex Industries | **MS‑10476** | Hex nut M8 | *Quantity not given* |
+|   |                       |                    |                   | Brass union 1 in | *Quantity not given* |
+| 4 | 27 Nov 2026 17:48 – Hitesh Patel (Shree Ganesh Engineering Works) | Shree Ganesh Engg. Works | *(no reference number – “repeat order”)* | *Same items & quantities as the previous order* (exact SKUs not restated) | – |
+| 5 | 28 Nov 2026 10:15 – Hitesh Patel (Shree Ganesh Engineering Works) | Shree Ganesh Engg. Works | *(new urgent order – no reference number yet)* | Acetone, technical grade – 5 L can | **10** cans |
+|   |                       |                    |                   | NC thinner – 5 L can | **5** cans |
+|   |                       |                    |                   | PTFE tape 19 mm (15 m roll) | **20** rolls |
+| 6 | (No further e‑mail) | – | – | – | – |
+
+**Key points**
+
+* Only the emails from Sandeep Kulkarni (items 2) and Hitesh Patel (items 5) give explicit quantities.  
+* The first email (MS10422) and the third email (MS‑10476) refer to orders but do not list the individual product SKUs or quantities.  
+* The “repeat order” from Hitesh Patel (email 4) asks for the same items/quantities as his previous purchase; the exact line items are therefore unknown from the current message.  
+
+If you need the missing details (e.g., product codes, quantities for MS10422 or MS‑10476, or the exact items in the repeat order), please let us know and we can retrieve the original order records for you.

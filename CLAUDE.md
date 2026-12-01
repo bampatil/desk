@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 2: Conversation. (Update this line when we move on.)
+Challenge 3: Structured outputs. (Update this line when we move on.)

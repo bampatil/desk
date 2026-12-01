@@ -13,3 +13,9 @@ __pycache__/
 # Throwaway experiments
 scratch/
 *.egg-info/
+
+# Personal notes (not part of the project)
+docs/command-log.md
+
+# Saved chat sessions (may contain customer details)
+sessions/

@@ -1,0 +1,30 @@
+Break it #2: chat for 40 turns, then ask about turn 2 (groq / openai/gpt-oss-120b, 2026-12-01)
+Input: scratch/turns40.txt piped into `desk chat` (git-ignored scratch file; contents summarised here)
+  turn 1:  hi
+  turn 2:  My name is Bhuvan and my order is MS-10463.      <- planted fact
+  turns 3-40: 38 general questions (valves, GST, pumps, bearings, pipes, chemicals)
+  turn 41: What was my order number?
+Window: 3,000 tokens (D-080). No pinning yet.
+
+Result of the piped run
+  13 of 41 turns succeeded. The rest failed with a real 429 from Groq after 3 attempts:
+  "Rate limit reached ... tokens per minute (TPM): Limit 8000, Used 5566, Requested 2625"
+  Each turn sent ~2,500 tokens, so only ~3 turns fit in Groq's free per-minute budget.
+  The final question also failed, so it was asked again after `/load ch2_breakit2`.
+
+Input tokens per successful turn (from logs/usage.csv)
+  172, 206, 285, 547, 725, 1203, 1636, 2203, 2493, 2593, 1398 (<- first window drop), 1921, 2379
+  Saved session after turn 13: 3 turns kept in history; oldest kept question "How should acetone be stored?";
+  "MS-10463" no longer anywhere in the history.
+
+Turn 41, asked after /load ch2_breakit2
+  you> What was my order number?
+  desk> I'm sorry—I don't have access to your order details. Could you please provide your name, email address,
+        or any other reference (e.g., invoice number) so I can look up the information for you?
+  --- turn 14 · in 1344 · out 95 · ... · window dropped 1 old turn(s)
+
+After the stretch (first turn pinned, D-085)
+  turn 1: My name is Bhuvan and my order is MS-10463.  then several 400-word answers until the window dropped turns.
+  you> what was my order number
+  desk> Your order number is **MS‑10463**. Let me know how I can help with it!
+  --- turn 11 · in 1621 · out 77 · total in 20921 out 11232 · 790 ms · window dropped 1 old turn(s)

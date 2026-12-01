@@ -7,7 +7,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 |----|-------------------------------|--------|------|--------|-----------------------------------------------|
 | 0  | Setup + seed data             | done   | 30 Nov | ch00   | 200 SKUs, 500 orders, 10 mismatches, 12 policies, 30 emails |
 | 1  | One call                      | done   | 30 Nov | ch01   | avg latency 1205 ms (groq), tokens/call 155 in · 261 out |
-| 2  | Conversation                  | todo   |      | ch02   | tokens at turn 40 ___ ; turn-2 recall yes/no  |
+| 2  | Conversation                  | done   | 1 Dec | ch02   | max 2,593 tokens in (window 3,000); turn-2 recall: no (yes with first turn pinned); 5 formats in 5 runs |
 | 3  | Structured outputs            | todo   |      | ch03   | valid ___% ; field accuracy ___% ; fake SKUs ___ |
 | 4  | Naive RAG                     | todo   |      | ch04   | citations correct ___/10                      |
 | 5  | Advanced RAG, measured        | todo   |      | ch05   | recall@5 ___ (target ≥ 0.85) ; SKU match ___% |
@@ -26,7 +26,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 ## Spend
 | Provider | Calls | Tokens in | Tokens out | Est. cost |
 |----------|-------|-----------|------------|-----------|
-| groq     |       |           |            | $0        |
-| azure    |       |           |            |           |
-| bedrock  |       |           |            |           |
-(Fill from `desk usage`.)
+| groq     | 76    | 63,260    | 32,162     | $0        |
+| azure    | 1     | 84        | 4          | $0.0010   |
+| bedrock  | 2     | 274       | 16         | $0.0023   |
+(From `desk usage`, after Ch 2.)

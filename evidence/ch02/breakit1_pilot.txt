@@ -1,0 +1,26 @@
+Break it #1, run 1 (Groq, desk chat, 2026-12-01)
+Input: emails 01-05 pasted in a """ block, then a separate turn:
+  "List the order lines (customer, product, qty) for each email."
+Note: in this run email_01 was sent alone first, and Desk drafted a reply to it on its own
+(promised "5% for deliveries more than 7 days late"; real rule SHP-5.2: more than 5 days, 5% excl. GST, cap Rs 2,500).
+
+--- Desk's answer (turn 3 · in 2495 · out 1027 · 2961 ms) ---
+
+**Order‑line summary extracted from the emails**
+
+| Email (date / sender) | Customer (company) | Order reference (if mentioned) | Product description | Qty (as stated) |
+|------------------------|--------------------|--------------------------------|----------------------|-----------------|
+| 28 Nov 2026 – 09:12 IST – **Sandeep Kulkarni** (Apex Industries) | Apex Industries | **MS10422** | *(no product details given in the mail)* | – |
+| 28 Nov 2026 – 09:40 IST – **Sandeep Kulkarni** (Apex Industries) | Apex Industries | **MS‑10463** | 6202 bearings | *not specified* |
+| | | | 1 HP self‑priming pump | **2 units** |
+| 28 Nov 2026 – 11:05 IST – **Meera Joshi** (Apex Industries – Stores) | Apex Industries | **MS‑10476** | Hex nuts M8 | *not specified* |
+| | | | Brass unions 1 in | *not specified* |
+| 28 Nov 2026 – 10:15 IST – **Hitesh Patel** (Shree Ganesh Engineering Works) – “Repeat order – same as last time” | Shree Ganesh Engineering Works | *(order number not provided)* | *(same items as the previous order – details not included in the mail)* | *not specified* |
+| 28 Nov 2026 – 10:15 IST – **Hitesh Patel** (Shree Ganesh Engineering Works) – “Urgent: acetone and thinner” | Shree Ganesh Engineering Works | *(new urgent request – no order number yet)* | Acetone technical grade, 5 L cans | **10 nos** |
+| | | | NC thinner, 5 L cans | **5 nos** |
+| | | | PTFE tape 19 mm (15 m roll) | **20 nos** |
+
+**Notes**
+
+* When the email did not contain quantity information, “*not specified*” is indicated.
+* For the “repeat order” email, the customer only asked for “same as last time” without listing the items; therefore the product line cannot be enumerated.

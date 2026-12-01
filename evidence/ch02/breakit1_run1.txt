@@ -1,0 +1,42 @@
+Break it #1, run 1 (groq / openai/gpt-oss-120b, desk chat, 2026-12-01)
+Input: emails 01-05 + "List the order lines (customer, product, qty) for each email." in one """ block.
+Same chat, no /reset: this was turn 1, so the model saw its 0 earlier answer(s) in history.
+Copied exactly from sessions/ch2_breakit1_run1.json (last assistant message).
+
+--- Desk's answer ---
+
+**1. Email (28 Nov 2026 09:12) – Sandeep Kulkarni (Apex Industries)**  
+- **Order ID:** MS10422  
+- **Customer:** Apex Industries  
+- **Product / Qty:** *Not specified in the mail*  
+
+**2. Email (28 Nov 2026 09:40) – Sandeep Kulkarni (Apex Industries)**  
+- **Order ID:** MS‑10463  
+- **Customer:** Apex Industries  
+| Product | Qty |
+|---------|-----|
+| 6202 bearings | *Qty not stated* |
+| 1 HP self‑priming pump | 2 |
+
+**3. Email (28 Nov 2026 11:05) – Meera Joshi (Apex Industries)**  
+- **Order ID:** MS‑10476  
+- **Customer:** Apex Industries  
+| Product | Qty |
+|---------|-----|
+| Hex nuts M8 | *Qty not stated* |
+| Brass unions 1 in | *Qty not stated* |
+
+**4. Email (27 Nov 2026 17:48) – Hitesh Patel (Shree Ganesh Engineering Works)**  
+- **Order ID:** *Repeat of previous order – details not provided*  
+- **Customer:** Shree Ganesh Engineering Works  
+- **Product / Qty:** *Not specified (same as last order)*  
+
+**5. Email (28 Nov 2026 10:15) – Hitesh Patel (Shree Ganesh Engineering Works)**  
+- **Order ID:** *New urgent order (no reference number yet)*  
+- **Customer:** Shree Ganesh Engineering Works  
+
+| Product | Qty |
+|---------|-----|
+| Acetone (technical grade) – 5 L cans | 10 nos |
+| NC thinner – 5 L cans | 5 nos |
+| PTFE tape 19 mm (15 m roll) | 20 nos |

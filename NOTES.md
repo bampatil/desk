@@ -68,8 +68,8 @@ The guide defines no Break it for seed data. Optional checks I can run:
 - **Cost tracked on every call:** each call adds a row to `logs/usage.csv`, priced at list prices. APIs return only
   token counts, so cost = tokens × price. Calls are refused once the $10 cap is reached
   ([D-049](DECISIONS.md), [D-039](DECISIONS.md), [D-073](DECISIONS.md)).
-- **Records:** one git branch per challenge, merged and tagged at close; every command run is listed in
-  [docs/command-log.md](docs/command-log.md) ([D-069](DECISIONS.md), [D-074](DECISIONS.md)).
+- **Records:** one git branch per challenge, merged and tagged at close
+  ([D-069](DECISIONS.md)).
 
 ### Done when
 - [x] A general question gets a sensible answer ("What does PN16 mean on a valve?" → 16 bar).
@@ -115,3 +115,71 @@ We also turned Wi-Fi off for a real network failure (`APIConnectionError`): 3 at
 ### Numbers (from logs/usage.csv)
 - Groq: 15 calls, avg latency 1,205 ms, avg 155 tokens in / 261 out, $0.
 - Azure: 1 call, 2,519 ms. Bedrock: 2 calls, avg 2,309 ms. Total est. spend ≈ $0.003.
+
+## Challenge 2: Conversation
+
+### Decisions
+- **Structure planned for all 15 challenges, not just this one:** code is grouped by area that will keep growing:
+  commands (`cli.py`), model access (`llm.py`), cost (`usage.py`), prompts (`prompts.py`), conversation (`chat.py`),
+  with `rag.py`, `tools.py` and `agent.py` reserved for Ch 4–7. Each later challenge has an obvious home and nothing
+  needs reshuffling ([D-083](DECISIONS.md)).
+- **Readable over clever:** modular means clear sections and small functions, not many tiny files. `llm.py` keeps
+  all three providers in one table with one shared calling path; test-only fault injection sits in its own marked
+  section so it can't be mistaken for production logic ([D-083](DECISIONS.md), [D-065](DECISIONS.md)).
+- **Efficient for chat:** one SDK client per provider is created once and reused across turns instead of per call
+  ([D-083](DECISIONS.md)).
+- **Streaming without double output:** answers stream token by token; if the connection drops after text is on
+  screen, Desk stops with a clear message instead of retrying and printing the answer twice.
+- **Window sized by real token counts:** the history limit (3,000 tokens) uses the exact input-token count the
+  provider reports after each turn, plus a characters ÷ 4 estimate only for the newest text, so it works the same
+  for Groq, Azure and Claude without a tokenizer library ([D-079](DECISIONS.md), [D-080](DECISIONS.md)).
+- **Saved chats stay private:** sessions are JSON files in a git-ignored `sessions/` folder, because chats can hold
+  customer details ([D-081](DECISIONS.md)). Session names allow only letters, digits, `_` and `-`, so `/save ../x`
+  cannot write outside that folder.
+- **Saved chats stay on their model:** a session records the provider and model that actually answered, not
+  "default", so reloading it after `.env` changes does not silently switch models (found while testing `/save`).
+- **Emails can be pasted whole:** a line `"""` starts and the next `"""` ends a multi-line message. A single `"` could
+  not be the marker, because in this trade it means inches (`2" valve`) ([D-084](DECISIONS.md)).
+- **The first turn is never dropped (stretch):** when the window slides, the first question and its answer stay,
+  because turn 1 usually says who the customer is and which order it is about ([D-085](DECISIONS.md)).
+
+### What was built
+`desk chat`: memory by resending the history every turn, answers streamed as they arrive, a turn line with tokens
+and running totals, `/reset`, `/save <name>`, `/load <name>`, `/quit`.
+
+### Done when
+- [x] Follow-ups work: "Name two valve types" → "and what about the second one?" → answered about the globe valve.
+- [x] Output visibly streams (text starts within 2–3 s instead of after the whole answer).
+- [x] A saved session can be reloaded and continued: `/save test1` → `/quit` → new `desk chat` → `/load test1` →
+      "what was the first one?" → "ball valve".
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| 5 customer emails → "List the order lines (customer, product, qty) for each email", 5 runs, then load into Python | A neat table every time | Every run used a different format: one 5-column table, sections with bullets, a 6-column table (with an invented 6th email), a 4-column table. Quantities were right every time. `"MS-10463" in text` was **False in 4 of 4 runs** | The model writes for a human reader, not for code. It even used a special hyphen (U+2011) that looks like `-` but is not. Its answer can't be fed to a parser to get a standard format (→ Ch 3 structured outputs) |
+| Chat 40 turns, then ask about turn 2 | Forgets after turn 8–9 | The window first dropped turns at turn 11. At the end only 3 turns were left; asked "What was my order number?", Desk said it doesn't have access to order details | As the token window slides, older turns are removed from the history, so Desk has no data about them (parked for Ch 9) |
+
+Evidence: [evidence/ch02/](evidence/ch02/): `breakit1_pilot.txt`, `breakit1_run1..4.txt` (copied exactly from
+saved sessions), `breakit2_40turns.txt`. Note: the 4 runs were in one chat without `/reset`, so each run could see its
+earlier answers, and the format still drifted.
+
+### Stretch
+- First turn pinned when the window slides: the same test now answers "Your order number is MS‑10463" at turn 11,
+  after the window had dropped turns.
+
+### Observations
+- **The model claims abilities it doesn't have.** With no data or tools, Desk said it could "pull specs, pricing and
+  stock from our system" and repeated the claim after being corrected twice; it said "I can look up the
+  information" in 4 separate places. The system prompt says "never invent". A prompt rule reduces invention but does
+  not prevent it. Real data and tools (Ch 4–6) are the fix.
+- **It invents policy that sounds right.** Given a late-delivery email, Desk drafted a reply on its own promising
+  "5% for deliveries more than 7 days late". The real rule (SHP-5.2) is more than 5 days, 5% excluding GST, capped
+  at ₹2,500. It also invented actions ("I have raised a priority inquiry") and a phone number.
+- **Memory has a cost.** Input tokens grow every turn even when the questions stay short (175 → 258 → … → 2,593),
+  because the whole history is sent again.
+- **Long chats hit the free tier.** Groq allows 8,000 tokens per minute; at ~2,500 tokens per turn, a fast chat
+  failed 28 of 41 turns with a real 429. Our 1 s + 2 s retry is too short for a per-minute limit. A failed turn did
+  not break the chat: it printed an error and the history stayed clean.
+
+### Numbers (from logs/usage.csv, all of Ch 1–2)
+- Groq: 76 calls, 63,260 tokens in, 32,162 out, $0. Azure: 1 call. Bedrock: 2 calls. Total est. spend ≈ $0.003.
