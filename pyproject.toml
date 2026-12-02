@@ -12,6 +12,7 @@ dependencies = [
     "openai",          # SDK for Groq (OpenAI-compatible) and later Azure (CLAUDE.md)
     "python-dotenv",   # reads .env into environment variables (D-067)
     "anthropic[bedrock]",   # SDK for Claude on AWS Bedrock (CLAUDE.md)
+    "pydantic",        # schemas + validation for structured outputs (D-086)
 ]
 
 [project.scripts]

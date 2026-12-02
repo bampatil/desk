@@ -183,3 +183,92 @@ earlier answers, and the format still drifted.
 
 ### Numbers (from logs/usage.csv, all of Ch 1–2)
 - Groq: 76 calls, 63,260 tokens in, 32,162 out, $0. Azure: 1 call. Bedrock: 2 calls. Total est. spend ≈ $0.003.
+
+## Challenge 3: Structured outputs
+
+### Decisions
+- **One definition for the shape and the check:** the schema is written as Pydantic models; the JSON Schema sent
+  to the provider is generated from them, and the same models validate every reply with exact error messages
+  ([D-086](DECISIONS.md)). Field descriptions are written with `Field(description=...)`, because they go into the
+  schema the model reads (a `#` comment did not: the model returned the person instead of the company).
+- **Multi-intent emails are a list:** each email becomes one record with a list of `requests`, one per intent,
+  each with its own items, so every intent can become its own action later (order → quote, status → lookup,
+  complaint → credit) ([D-087](DECISIONS.md)).
+- **SKUs are never guessed:** the model fills `sku` only when a SKU is written in the email; otherwise it keeps the
+  customer's own description for spec matching in Ch 5. Whether an item still needs matching is computed in code
+  (`sku is None`), not asked of the model, so the two can never contradict ([D-088](DECISIONS.md)).
+- **A `quote` intent added to the guide's five:** price and delivery-time enquiries are the unique feature; without
+  it the first test filed a quote request as `other` with its items hidden inside ([D-091](DECISIONS.md)).
+- **One file per area:** schema, extraction, batch run and accuracy report live in `desk/extract.py`
+  ([D-089](DECISIONS.md)); all model calls still go through `ask_model()`, which gained a `json_schema` option
+  (Groq/Azure `response_format`, Claude `output_config.format`).
+- **A fixed answer sheet for measuring accuracy:** 15 of the 30 emails were hand-labelled in `data/labels.jsonl`,
+  chosen to cover multi-intent, Hinglish, products described only in words, written SKUs and trap emails. Ambiguous
+  cases follow one rule each, so every score means the same thing ([D-092](DECISIONS.md)):
+  - items are labelled only on order, quote and return requests;
+  - "if it is lost, do you have stock to resend?" (02) is `other`; a cancellation (12) is `other`, because the
+    schema has no cancel intent; an overbilling refund (28) is a `complaint`, since nothing is sent back; a vendor's
+    sales pitch (29) is `other`;
+  - "our site cannot wait" (04) is high urgency;
+  - a company name seen only in the email address (09, `aravalliauto`) is used as "Aravalli Auto";
+  - "safety audit Monday" (21) is resolved from Desk's fixed date (Sat 28 Nov 2026) to 2026-11-30;
+  - "same quantity" in a reply (25) takes the quantity (26) from the quoted earlier quote; its SKU stays null,
+    because the quoted SKU is BSP and the customer now wants NPT;
+  - summary and confidence are not labelled: they have no single right answer.
+
+### What was built
+`desk extract <email>` (one email → JSON), `desk extract --all` (30 emails → `evidence/ch03/results.jsonl`),
+`desk accuracy` (field-by-field report against the 15 labels), and for the stretch `desk extract --labelled`
+(15 labelled emails → `results_<model>.jsonl`) plus `desk accuracy --compare`. Every reply is validated; an invalid
+one is sent back with the exact validation error for up to 2 repairs, then the email goes to `needs_review`. A failed
+API call (e.g. a 429 after retries) also becomes `needs_review` instead of stopping the batch.
+
+### Done when
+- [x] 100% of outputs parse and validate, or land in `needs_review`: **30/30 valid on the first try, 0 repairs,
+      0 needs_review.** Strict structured-output mode forced the shape every time, so the repair path is built
+      but no real email needed it.
+- [x] The accuracy report runs with one command: `desk accuracy` → **98% of all checked fields (121/123)**.
+- [x] Multi-intent emails are handled in a way the schema defines: a list of `requests`, one per intent (D-087).
+
+| Field (15 labelled emails) | Correct | % |
+|---|---|---|
+| customer · urgency · order_ids | 15/15 each | 100% |
+| requested_date · intents | 14/15 each | 93% |
+| items found · quantity · sku | 16/16 each | 100% |
+
+`order_ids` at 100%: the prompt rule "write order IDs with a normal hyphen" fixed the invisible-hyphen problem
+from Ch 2. `sku` at 100% mostly means *no SKU was invented*; matching described products to SKUs is Ch 5.
+Full output: [evidence/ch03/accuracy.txt](evidence/ch03/accuracy.txt).
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| Emails that describe products in words: check every SKU the model filled in against `catalog.csv` | Some invented SKUs | 3 SKUs filled in (emails 12, 24), **all 3 exist, 0 invented**; every product described in words was left as `sku: null` | The rule "SKU only if written in the email" (D-088) plus a nullable field gives the model a legal way to say "unknown", so it doesn't have to guess |
+| Ask a policy question in chat: "What is your return policy for opened items?" | No details like days or refunds, since it has no policy documents yet | It answered confidently with a "7 days" limit and a return process, citing no source. The current rule (RET-R-1.1, from 1 Jul 2026) is **14 days**; an older doc says 30 days. "No returns on opened items" was right only by luck | The model fills the gap from training data. The system prompt already says "never invent policy terms", and it still did: instructions alone don't stop it (→ Ch 4 RAG with citations) |
+
+### Stretch: four models on the same 15 labelled emails
+| Model | Accuracy | Misses | Avg latency | Est. cost / email |
+|---|---|---|---|---|
+| gpt-oss-20b (Groq, small, open) | 95% | 5 | **1,472 ms** | free |
+| gpt-oss-120b (Groq, large, open) | 96% | 4 | 2,459 ms | free |
+| gpt-6.2-sol (Azure) | 96% | 4 | 2,634 ms | $0.0040 |
+| Claude Sonnet 5.5 (Bedrock) | 95% | 5 | 2,780 ms | $0.0066 |
+
+- **A 1-miss difference is noise** at ~123 checks. For extraction, the small free model is as accurate as the paid
+  frontier models and the fastest, so it is the one to use; the larger models are kept for harder steps (the agent).
+- **All models miss the same emails** (21: "Monday" not turned into a date; 02 and 04: order vs quote vs other;
+  10: urgency). When every model disagrees with the label on the same email, the definition is unclear, not the
+  model too small: the fix is sharper intent rules, not a bigger model.
+- **Same model, two runs, different scores:** gpt-oss-120b scored 98% on the full run and 96% on this run, at
+  temperature 0. One run is not proof.
+- **Temperature 0 is not available everywhere:** gpt-6.2-sol and Claude Sonnet 5.5 reject it, so only Groq runs
+  use it. A rejected request (HTTP 400) is now reported as one clear error, without retries.
+
+### Observations
+- **Cancellations have no intent of their own** (email 12); they are labelled `other` for now (D-092).
+- **Field descriptions are prompts.** Moving the meaning of a field from a code comment into the schema
+  (`Field(description=...)`) fixed "person vs company" without touching the prompt text.
+
+### Numbers (from logs/usage.csv, all of Ch 1–3)
+- Groq: 156 calls, 151,999 tokens in, 71,654 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
+  Total est. spend ≈ **$0.17** of the $10 cap.

@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 3: Structured outputs. (Update this line when we move on.)
+Challenge 4: Naive RAG. (Update this line when we move on.)

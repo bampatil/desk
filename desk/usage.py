@@ -16,7 +16,7 @@ _lock = threading.Lock()   # several threads (e.g. burst_429.py) may write at on
 
 
 def est_cost(provider, input_tokens, output_tokens):
-    """USD estimate from the (deliberately inflated) prices in .env. Missing price = 0 (Groq is free)."""
+    """USD estimate from the list prices in .env (D-073). Missing price = 0 (Groq is free)."""
     p_in = float(os.environ.get(f"PRICE_IN_PER_M_{provider.upper()}") or 0)
     p_out = float(os.environ.get(f"PRICE_OUT_PER_M_{provider.upper()}") or 0)
     return (input_tokens * p_in + output_tokens * p_out) / 1_000_000   # prices are per 1M tokens

@@ -2,12 +2,15 @@
 
     desk ask "your question"     send one question to the model
     desk chat                    interactive chat with memory
+    desk extract <email file>    email → structured OrderRequest JSON  (--all: all 30 → results.jsonl)
+    desk accuracy                score results.jsonl against the 15 hand labels
     desk usage                   show model-call totals (from logs/usage.csv)
 """
 import argparse
+import json
 import sys
 
-from desk import chat, usage
+from desk import chat, extract, usage
 from desk.llm import ModelCallFailed, ask_model
 from desk.prompts import DESK
 
@@ -30,13 +33,20 @@ def build_parser():
                      help="pretend the provider rate-limited us (to test retries)")
 
     sub.add_parser("chat", parents=[model_opts], help="interactive chat with memory (/reset /save /load /quit)")
+    ext = sub.add_parser("extract", parents=[model_opts], help="email → OrderRequest JSON (one file, or --all)")
+    ext.add_argument("email_file", nargs="?", help="e.g. data/emails/email_08.txt")   # "?" = optional
+    ext.add_argument("--all", action="store_true", help="all 30 emails → evidence/ch03/results.jsonl")
+    ext.add_argument("--labelled", action="store_true",
+                     help="only the 15 labelled emails → results_<model>.jsonl (model comparison)")
+    acc = sub.add_parser("accuracy", help="score evidence/ch03/results.jsonl against data/labels.jsonl")
+    acc.add_argument("--compare", action="store_true", help="one row per results_<model>.jsonl")
     sub.add_parser("usage", help="show totals of all model calls so far")
     return parser
 
 
 def main():
-    args = build_parser().parse_args()      # reads sys.argv;
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # Windows may default to cp1252 (no ₹, ‑, …)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # first: --help prints inside parse_args (₹, ‑, →)
+    args = build_parser().parse_args()      # reads sys.argv
 
     if args.command == "ask":
         try:
@@ -53,6 +63,20 @@ def main():
               f" · {result['latency_ms']} ms · est ${result['est_cost']:.4f}")
     elif args.command == "chat":
         chat.run(provider=args.provider, model=args.model, temperature=args.temperature)
+    elif args.command == "extract":
+        if args.all or args.labelled:
+            extract.run_batch(provider=args.provider, model=args.model, labelled=args.labelled)
+            return
+        if not args.email_file:
+            sys.exit("Give an email file, or --all.")
+        try:
+            record = extract.extract_email(args.email_file, provider=args.provider, model=args.model)
+        except (ModelCallFailed, OSError) as err:      # API failure or missing file
+            print(f"Error: {err}", file=sys.stderr)
+            sys.exit(1)
+        print(json.dumps(record, indent=2, ensure_ascii=False))
+    elif args.command == "accuracy":
+        extract.compare_report() if args.compare else extract.accuracy_report()
     elif args.command == "usage":
         totals = usage.summary_by_provider()
         if not totals:

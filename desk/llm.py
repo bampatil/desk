@@ -37,11 +37,14 @@ def _fake_429_if_enabled(flag):
 # --- Providers --------------------------------------------------------------------------------------
 # Each call function takes the same arguments and returns (text, input_tokens, output_tokens).
 
-def _openai_style(client, system, messages, model, temperature, on_token):
+def _openai_style(client, system, messages, model, temperature, on_token, json_schema):
     """Groq and Azure: OpenAI chat-completions format, system prompt as the first message."""
     request = {"model": model, "messages": [{"role": "system", "content": system}, *messages]}
     if temperature is not None:
         request["temperature"] = temperature
+    if json_schema:      # structured-output mode: the provider forces the reply to match this schema (Ch 3)
+        request["response_format"] = {"type": "json_schema",
+                                      "json_schema": {"name": "reply", "strict": True, "schema": json_schema}}
     if not on_token:
         r = client.chat.completions.create(**request)
         return r.choices[0].message.content, r.usage.prompt_tokens, r.usage.completion_tokens
@@ -56,11 +59,13 @@ def _openai_style(client, system, messages, model, temperature, on_token):
     return "".join(pieces), usage_info.prompt_tokens, usage_info.completion_tokens
 
 
-def _bedrock(client, system, messages, model, temperature, on_token):
+def _bedrock(client, system, messages, model, temperature, on_token, json_schema):
     """Claude on Bedrock: system prompt is a separate field; reply is a list of content blocks."""
     if temperature is not None:
         raise ModelCallFailed("Claude Sonnet 5.5 does not accept a temperature setting.")
     request = {"model": model, "max_tokens": 16000, "system": system, "messages": messages}
+    if json_schema:      # Claude's structured-output mode: first text block is JSON in this shape (Ch 3)
+        request["output_config"] = {"format": {"type": "json_schema", "schema": json_schema}}
     if not on_token:
         r = client.messages.create(**request)
     else:
@@ -109,10 +114,11 @@ def _client(provider):
 
 # --- ask_model ----------------------------------------------------------------------------------------
 def ask_model(system, user, history=None, provider=None, model=None, temperature=None,
-              on_token=None, fake_429=False):
+              on_token=None, fake_429=False, json_schema=None):
     """Send the system prompt, earlier messages (history) and a new user message; return the answer.
 
     on_token: called with each piece of the answer as it arrives (streaming). None = no streaming.
+    json_schema: a JSON Schema dict; the reply text is then JSON in that shape (Ch 3).
     """
     provider = provider or os.environ.get("LLM_PROVIDER", "groq")
     cfg = PROVIDERS.get(provider)
@@ -139,7 +145,7 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
         try:
             _fake_429_if_enabled(fake_429)
             text, tokens_in, tokens_out = cfg["call"](_client(provider), system, messages, model, temperature,
-                                                      show if on_token else None)
+                                                      show if on_token else None, json_schema)
             break
         except RETRYABLE as err:
             if shown or attempt == MAX_ATTEMPTS:
@@ -149,6 +155,8 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
             print(f"[attempt {attempt}/{MAX_ATTEMPTS}] {type(err).__name__}; retrying in {wait}s ...",
                   file=sys.stderr)
             time.sleep(wait)
+        except (openai.APIError, anthropic.APIError) as err:   # 400, 401, ...: retrying won't help
+            raise ModelCallFailed(f"Model call rejected: {type(err).__name__}: {err}") from err
 
     result = {"text": text, "provider": provider, "model": model, "attempts": attempt,
               "input_tokens": tokens_in, "output_tokens": tokens_out,
