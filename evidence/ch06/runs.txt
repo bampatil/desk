@@ -1,0 +1,51 @@
+Ch 6 runs (groq / openai/gpt-oss-120b, desk ask --debug, 2026-12-03). Every tool call is also in logs/tools.jsonl.
+
+== Done when ==
+$ desk ask --debug "Where is order MS10422 right now?"
+Order MS-10422: Customer Apex Industries · Status Delivered · Delivery 12 Nov 2026 (7 days later than the promised date) · Carrier Safexpress
+  get_order({"order_id":"MS10422"}) → {"order_id": "MS-10422", "customer": "Apex Industries", "status": "delivered", "promised_date": "2026-11-05", ...}
+
+$ desk ask --debug "What is a 12% bulk discount on 340 units at ₹1,875 each?"
+The discounted total is **₹561,000**.
+  calculate({"expression":"340 * 1875 * 0.88"}) → {"result": 561000.0}
+  (The question can also mean the discount amount, ₹76,500; the calculator makes the arithmetic exact, not the reading.)
+
+$ desk ask --debug "Where is order MS-10531?"
+I'm sorry, but I couldn't locate an order with the ID MS-10531 in our system. Could you please double-check the order number ...
+  get_order({"order_id":"MS-10531"}) → {"error": "No order MS-10531 exists. Ask the customer to check the order ID."}
+
+== Tools run directly, no model (scratch/tools_check.py) ==
+get_order MS10422 → found (hyphen added); MS-10531 → error "No order MS-10531 exists"; "hello" → error "not an order ID"
+check_stock MS-VLV-0201 → 71 in stock, ₹1,525; MS-VLV-9999 → error
+search_catalog "brass ball valve" + 2 inch + NPT + brass → MS-VLV-0201 first (only matching specs)
+calculate "1875 * 0.88 * 340" → 561000.0; "__import__('os').system('dir')" → error "Only numbers and + - * / % ( ) are allowed."
+build_quote 60 × MS-VLV-0201 at 8% → net ₹1,234.64, line ₹74,078.40, approver Sales Manager
+build_quote 150 × MS-FST-0102 at 15% → error "not permitted (QTE-3: above 10%)"
+build_quote quantity "lots" → error "Invalid arguments ... Input should be a valid integer"
+delete_order → error "Unknown tool 'delete_order'."
+
+== Example quote (scratch/quote_example.py) ==
+MS-VLV-0201 60 × 1525 → bulk 12% → special 8% → 1234.64 = 74,078.40 · MS-CHM-0101 20 × 70 → no bulk → special 8% → 64.40 = 1,288.00
+subtotal 75,366.40 · GST 18% 13,565.95 · grand total 88,932.35 · approval_needed: Sales Manager
+
+== Break it: the Apex task ==
+$ desk ask --debug "For every Apex Industries order delayed more than 5 days, check whether the items are back in stock and draft an apology quoting the right policy clause."
+I'm happy to help you prepare the apology letters, but I need a little more information ... 1. The order IDs for the Apex
+Industries orders that are > 5 days late (The get_order tool works only on a specific order ID ...) ... e.g., "If a delivery
+is delayed more than 5 working days, Meridian will issue an apology and, where applicable, a credit note" ...
+  (no tool calls)
+
+Hard-coded version (scratch/hardcoded_apex.py: our SQL finds Apex's orders, our loop keeps days_late > 5, our loop checks
+stock, we choose the policy search; the model only writes the letter): listed MS-10203, MS-10258, MS-10422, MS-10463,
+MS-10476 and quoted SHP-5.2 correctly, but computed the credits itself, offered to "dispatch the in-stock components now"
+for the already-delivered MS-10422, and invented support@meridiansupply.co.in.
+
+== Quote request, end to end ==
+$ desk ask --debug "Quote 60 units of MS-VLV-0201 with an 8% special discount."
+1st try: Error: Model call rejected: APIError: Tool choice is none, but model called a tool
+  (round 1 check_stock; the model wanted build_quote in round 2, which offered no tools)
+After the fix: (Stopped after one round of tool calls. This request needs more steps: the model next asked for build_quote. ...)
+$ desk ask --debug "Use build_quote: 60 units of MS-VLV-0201, special discount 8%."
+1st try: Error: ... 400 - Tool call validation failed: parameters for tool build_quote did not match schema:
+  `/lines/0`: missing properties: 'quantity', additionalProperties 'qty', 'unit_price' not allowed
+After the fix (one retry): graceful stop again — the model always checks stock first, then wants build_quote.

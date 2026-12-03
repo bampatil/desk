@@ -427,3 +427,68 @@ Evidence: [evidence/ch05/breakit.txt](evidence/ch05/breakit.txt).
 ### Numbers (from logs/usage.csv, all of Ch 1–5)
 - Groq: 265 calls, 240,286 tokens in, 96,398 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
   Total est. spend ≈ $0.17.
+
+## Challenge 6: Tool calling
+
+### Decisions
+- **One registry of tools:** each tool is a function plus an argument class plus one line in the registry in
+  `desk/tools.py`; adding a tool touches nothing else, and the Ch 7 agent reuses the same registry
+  ([D-104](DECISIONS.md)).
+- **Arguments checked before anything runs:** tool arguments are Pydantic models, so the schema the model sees and
+  the validation of what it sends come from one definition ([D-105](DECISIONS.md)).
+- **A calculator that cannot run code:** `calculate` parses the expression and allows only numbers and
+  `+ − × ÷ % ( )`; `eval()` would execute anything the model wrote ([D-106](DECISIONS.md)). Tested: an
+  `__import__('os')` expression is refused.
+- **The database is opened read-only,** and the model never writes SQL: tools run fixed queries, so no request can
+  change or leak data beyond what a tool returns.
+- **Groq and Azure share one tool format;** Claude's tools only if the demo needs them ([D-107](DECISIONS.md)).
+- **Every tool call is logged** to `logs/tools.jsonl` with arguments, result or error, and time ([D-108](DECISIONS.md)).
+- **Every rupee comes from code:** `desk ask` now answers with tools, and prices come only from `build_quote` or
+  `calculate` ([D-109](DECISIONS.md)).
+
+### What was built
+Six tools: `get_order` (status, dates, carrier, days late, items from `orders.db`), `check_stock`, `search_catalog`
+(Ch 5 search with the spec filter), `search_policies` (Ch 5 retriever), `calculate`, and, **beyond the guide,
+`build_quote`** for the unique feature: catalog price → 12% bulk discount per line of 50+ units (BLK-1) → special
+discount (QTE-3) → 18% GST (GST-1), with who must approve the special discount and a stock warning per line.
+`run_tool()` validates arguments, runs the tool and logs it; any failure goes back to the model as
+`{"error": ...}`. `ask_with_tools()` runs one round: the model may request several tools at once, all are run, and
+the model answers from the results.
+
+### Done when
+- [x] Order status comes from the database: "Where is order MS10422?" → `get_order` → delivered 12 Nov, **7 days
+      late**, Safexpress (the ID was written without a hyphen and normalised).
+- [x] Discount maths is correct because it went through the calculator: `calculate("340 * 1875 * 0.88")` →
+      **₹5,61,000**. The model chose to answer with the discounted total rather than the discount (₹76,500): the
+      calculator makes the arithmetic exact, not the reading of the question.
+- [x] An unknown order ID produces a graceful answer: MS-10531 → the tool returned a structured error and Desk
+      replied "couldn't locate … please double-check the order number".
+
+All tools were also run directly, without the model: a missing order, a missing SKU, wrong argument types, a 15%
+discount (refused, QTE-3) and an unknown tool all return clean errors. Evidence:
+[evidence/ch06/runs.txt](evidence/ch06/runs.txt).
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| "For every Apex Industries order delayed more than 5 days, check whether the items are back in stock and draft an apology quoting the right policy clause." | Needs many dependent steps | **No tool call at all.** Desk asked for the order IDs, described the plan it would follow, and offered an invented "example" policy clause | No tool lists a customer's orders, and our code runs only one round of tool calls, while each step here depends on the previous one |
+| Same task with the sequence hard-coded (our SQL, our loops, our policy search; the model only writes the letter) | Works, but only for this task | Found the 5 correct late orders and quoted SHP-5.2, but computed the credits itself, offered to dispatch items for an order already delivered, and invented a support email | A fixed workflow solves exactly one task; the model cannot change the plan when a result surprises it (→ Ch 7: the model decides each next step in a loop) |
+
+### Beyond the guide: what real tool calling broke
+A quote request ("Quote 60 units of MS-VLV-0201 with an 8% special discount") exposed two failures the happy path
+never shows:
+- **The model wanted a second round.** It checked stock first, then asked for `build_quote`; with no tools offered
+  in round 2 the provider rejected the reply ("Tool choice is none, but model called a tool"). Round 2 now offers the
+  tools again and, if more are wanted, stops with a clear "needs more steps" message.
+- **The provider validates tool arguments itself.** The model sent `qty` instead of `quantity`; Groq returned a 400
+  before our own validation could turn it into a structured error. That call is now retried once.
+- So a quote is two dependent steps (find or check the product, then price it); end to end it arrives with the
+  Ch 7 loop. `build_quote` itself is tested directly (above).
+
+### Not built yet (planned for the unique feature)
+Quotes are not stored, there is no approval step (`build_quote` only names the approver; QTE-3.1 says a discounted
+quote is sent only after approval is recorded), and nothing is sent to customers: Desk drafts, people send.
+
+### Numbers (from logs/usage.csv, all of Ch 1–6)
+- Groq: 279 calls, 251,727 tokens in, 99,717 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
+  Total est. spend ≈ $0.17. Tool calls logged so far: 20.

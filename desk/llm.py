@@ -37,7 +37,7 @@ def _fake_429_if_enabled(flag):
 # --- Providers --------------------------------------------------------------------------------------
 # Each call function takes the same arguments and returns (text, input_tokens, output_tokens).
 
-def _openai_style(client, system, messages, model, temperature, on_token, json_schema):
+def _openai_style(client, system, messages, model, temperature, on_token, json_schema, tools):
     """Groq and Azure: OpenAI chat-completions format, system prompt as the first message."""
     request = {"model": model, "messages": [{"role": "system", "content": system}, *messages]}
     if temperature is not None:
@@ -45,9 +45,14 @@ def _openai_style(client, system, messages, model, temperature, on_token, json_s
     if json_schema:      # structured-output mode: the provider forces the reply to match this schema (Ch 3)
         request["response_format"] = {"type": "json_schema",
                                       "json_schema": {"name": "reply", "strict": True, "schema": json_schema}}
+    if tools:            # tool calling (Ch 6): the model may answer with tool_calls instead of text
+        request["tools"] = tools
     if not on_token:
         r = client.chat.completions.create(**request)
-        return r.choices[0].message.content, r.usage.prompt_tokens, r.usage.completion_tokens
+        msg = r.choices[0].message
+        calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments}
+                 for c in (msg.tool_calls or [])]
+        return msg.content or "", r.usage.prompt_tokens, r.usage.completion_tokens, calls
 
     pieces, usage_info = [], None
     for chunk in client.chat.completions.create(**request, stream=True,
@@ -56,13 +61,15 @@ def _openai_style(client, system, messages, model, temperature, on_token, json_s
             pieces.append(chunk.choices[0].delta.content)
             on_token(pieces[-1])
         usage_info = chunk.usage or usage_info          # token counts arrive in the last chunk
-    return "".join(pieces), usage_info.prompt_tokens, usage_info.completion_tokens
+    return "".join(pieces), usage_info.prompt_tokens, usage_info.completion_tokens, []   # no tools when streaming
 
 
-def _bedrock(client, system, messages, model, temperature, on_token, json_schema):
+def _bedrock(client, system, messages, model, temperature, on_token, json_schema, tools):
     """Claude on Bedrock: system prompt is a separate field; reply is a list of content blocks."""
     if temperature is not None:
         raise ModelCallFailed("Claude Sonnet 5.5 does not accept a temperature setting.")
+    if tools:
+        raise ModelCallFailed("Tool calling is wired for Groq and Azure only (D-107); use --provider groq or azure.")
     request = {"model": model, "max_tokens": 16000, "system": system, "messages": messages}
     if json_schema:      # Claude's structured-output mode: first text block is JSON in this shape (Ch 3)
         request["output_config"] = {"format": {"type": "json_schema", "schema": json_schema}}
@@ -76,7 +83,7 @@ def _bedrock(client, system, messages, model, temperature, on_token, json_schema
     if r.stop_reason == "refusal":
         raise ModelCallFailed("Claude declined to answer this request.")
     text = "".join(b.text for b in r.content if b.type == "text")   # skip thinking blocks
-    return text, r.usage.input_tokens, r.usage.output_tokens
+    return text, r.usage.input_tokens, r.usage.output_tokens, []
 
 
 def _azure_base_url():
@@ -114,11 +121,13 @@ def _client(provider):
 
 # --- ask_model ----------------------------------------------------------------------------------------
 def ask_model(system, user, history=None, provider=None, model=None, temperature=None,
-              on_token=None, fake_429=False, json_schema=None):
+              on_token=None, fake_429=False, json_schema=None, tools=None):
     """Send the system prompt, earlier messages (history) and a new user message; return the answer.
 
     on_token: called with each piece of the answer as it arrives (streaming). None = no streaming.
     json_schema: a JSON Schema dict; the reply text is then JSON in that shape (Ch 3).
+    tools: tool schemas (Ch 6); result["tool_calls"] lists the calls the model asks for.
+    user=None: send only the history (used after tool results, which are already in it).
     """
     provider = provider or os.environ.get("LLM_PROVIDER", "groq")
     cfg = PROVIDERS.get(provider)
@@ -133,7 +142,7 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
     if cap and spent >= cap:
         raise ModelCallFailed(f"Spend cap reached: ${spent:.4f} of MAX_SPEND_USD ${cap:.2f}.")
 
-    messages = [*(history or []), {"role": "user", "content": user}]   # conversation so far + new question
+    messages = [*(history or []), *([{"role": "user", "content": user}] if user is not None else [])]
 
     shown = []                         # pieces already printed; after that a retry would print twice
     def show(piece):
@@ -144,8 +153,9 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             _fake_429_if_enabled(fake_429)
-            text, tokens_in, tokens_out = cfg["call"](_client(provider), system, messages, model, temperature,
-                                                      show if on_token else None, json_schema)
+            text, tokens_in, tokens_out, tool_calls = cfg["call"](_client(provider), system, messages, model,
+                                                                  temperature, show if on_token else None,
+                                                                  json_schema, tools)
             break
         except RETRYABLE as err:
             if shown or attempt == MAX_ATTEMPTS:
@@ -158,7 +168,7 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
         except (openai.APIError, anthropic.APIError) as err:   # 400, 401, ...: retrying won't help
             raise ModelCallFailed(f"Model call rejected: {type(err).__name__}: {err}") from err
 
-    result = {"text": text, "provider": provider, "model": model, "attempts": attempt,
+    result = {"text": text, "tool_calls": tool_calls, "provider": provider, "model": model, "attempts": attempt,
               "input_tokens": tokens_in, "output_tokens": tokens_out,
               "latency_ms": round((time.perf_counter() - start) * 1000),
               "est_cost": usage.est_cost(provider, tokens_in, tokens_out)}

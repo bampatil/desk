@@ -1,7 +1,7 @@
 """The `desk` command line. Reads what you typed and calls the right function.
 
     desk ingest                  load the policies into the vector store (safe to re-run)
-    desk ask "your question"     answer from the policies, with citations (--debug: show retrieved chunks)
+    desk ask "your question"     answer using tools: orders, stock, catalog, policies, quotes (--debug: tool calls)
     desk chat                    interactive chat with memory
     desk extract <email file>    email → structured OrderRequest JSON  (--all: all 30 → results.jsonl)
     desk accuracy                score results.jsonl against the 15 hand labels
@@ -11,7 +11,7 @@ import argparse
 import json
 import sys
 
-from desk import chat, extract, rag, usage
+from desk import chat, extract, rag, tools, usage
 from desk.llm import ModelCallFailed
 
 
@@ -55,10 +55,12 @@ def main():
 
     if args.command == "ask":
         try:
-            result, chunks = rag.answer(args.question, model=args.model,      # RAG from Ch 4 (D-096)
-                                        temperature=args.temperature, fake_429=args.fake_429,
-                                        provider=args.provider,
-                                        on_token=lambda piece: print(piece, end="", flush=True))  # stream
+            result, trace = tools.ask_with_tools(args.question, model=args.model,   # tools from Ch 6 (D-109)
+                                                 temperature=args.temperature, fake_429=args.fake_429,
+                                                 provider=args.provider,
+                                                 on_token=lambda piece: print(piece, end="", flush=True))
+            if not trace:                              # answered without tools: the text was not streamed
+                print(result["text"], end="")
         except ModelCallFailed as err:
             print(f"Error: {err}", file=sys.stderr)   # clear message, no traceback
             sys.exit(1)                                # non-zero exit code = "failed"
@@ -66,10 +68,10 @@ def main():
         # Usage footer, on every call (Ch 1 Done when)
         print(f"\n--- {result['model']} · in {result['input_tokens']} tokens · out {result['output_tokens']} tokens"
               f" · {result['latency_ms']} ms · est ${result['est_cost']:.4f}")
-        if args.debug:                                 # stretch: what retrieval actually found
-            print("\n--- retrieved chunks (reranker score: higher = more relevant)")
-            for c in chunks:
-                print(f"{c['score']:.3f}  [{c['id']}]  {c['text'][:90].replace(chr(10), ' ')}…")
+        if args.debug:                                 # which tools the model asked for, and what they returned
+            print("\n--- tool calls (also in logs/tools.jsonl)")
+            for name, arguments, res in trace:
+                print(f"{name}({arguments}) → {json.dumps(res, ensure_ascii=False, default=str)[:160]}…")
     elif args.command == "ingest":
         rag.ingest()
     elif args.command == "eval-faith":
