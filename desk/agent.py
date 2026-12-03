@@ -1,0 +1,176 @@
+"""The agent loop (Ch 7), written by hand: no framework.
+
+    repeat: model sees everything so far → asks for tool(s) → our code runs them → results go back
+    until the model answers without asking for a tool, or a safety limit stops it.
+
+Sections: limits · the loop · stopping with a progress report · trace.
+"""
+import json
+import time
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from desk.llm import ModelCallFailed
+from desk.prompts import AGENT
+from desk.tools import ROOT, SCHEMAS, _ask, run_tool
+
+# --- Limits: an agent can wander, so every run has a budget (D-110) -----------------------------------------
+MAX_STEPS = 12              # model calls
+MAX_INPUT_TOKENS = 60_000   # summed over all steps (each step resends the whole history)
+MAX_SECONDS = 300           # wall clock; free-tier 429 waits alone take 2–3 min (D-114)
+TRACE_DIR = ROOT / "logs" / "traces"
+
+
+# --- Stretch: a plan tool. The agent writes its plan first and ticks steps off (D-116) ----------------------
+class PlanArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    steps: list[str] = Field(description="The whole plan: short steps in order, each naming the tool(s) it uses")
+    done: list[int] = Field(description="Numbers (1 = first step) of the steps already finished; [] at the start")
+
+
+PLAN_SCHEMA = {"type": "function", "function": {
+    "name": "write_plan", "parameters": PlanArgs.model_json_schema(),
+    "description": "Write or update your plan. Call it FIRST, before any other tool, with every step the task needs. "
+                   "Update it only when the plan changes. Keep the plan short: one step can cover many items."}}
+
+
+def _write_plan(arguments):
+    """Not a data tool: it just echoes the plan back as a checklist, so the plan stays in the history."""
+    try:
+        p = PlanArgs.model_validate_json(arguments or "{}")
+    except ValidationError as err:
+        return {"error": f"Invalid plan: {err.errors()[0]['msg']}"}
+    return {"plan": [f"[{'x' if i in p.done else ' '}] {i}. {s}" for i, s in enumerate(p.steps, 1)]}
+
+
+def _key(name, arguments):
+    """Same tool + same arguments, whatever the spacing or key order → same key (for the repeat detector)."""
+    try:
+        return name, json.dumps(json.loads(arguments or "{}"), sort_keys=True)
+    except json.JSONDecodeError:
+        return name, arguments
+
+
+def run(task, on_step=print, plan=False, **model_opts):
+    """Run the task to the end. Returns {"answer", "stopped_by", "steps", "input_tokens", "output_tokens",
+    "seconds", "trace_file"}. stopped_by = "done" when the model finished by itself.
+    plan=True adds the write_plan tool (stretch), so step counts can be compared with and without it."""
+    schemas = [*SCHEMAS, PLAN_SCHEMA] if plan else SCHEMAS
+    start = time.perf_counter()
+    history = [{"role": "user", "content": task}]
+    seen = {}                                   # call key → result, for the repeat detector
+    totals = {"in": 0, "out": 0}
+    trace_file = TRACE_DIR / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+    TRACE_DIR.mkdir(parents=True, exist_ok=True)
+    _trace(trace_file, {"task": task})
+
+    stopped_by, step = None, 0
+    while stopped_by is None:
+        # Check the limits BEFORE each call, so we never start a call we cannot afford.
+        elapsed = time.perf_counter() - start
+        if step >= MAX_STEPS:
+            stopped_by = f"step limit ({MAX_STEPS})"
+        elif totals["in"] >= MAX_INPUT_TOKENS:
+            stopped_by = f"token budget ({totals['in']:,} of {MAX_INPUT_TOKENS:,} input tokens)"
+        elif elapsed >= MAX_SECONDS:
+            stopped_by = f"time limit ({MAX_SECONDS} s)"
+        if stopped_by:
+            break
+
+        step += 1
+        r = _call(history, schemas, model_opts, on_step)               # the whole history, every time
+        if r is None:                                                  # the provider kept refusing: stop, keep work
+            stopped_by = "rate limit (provider refused after a 60 s pause)"
+            break
+        totals["in"] += r["input_tokens"]
+        totals["out"] += r["output_tokens"]
+        if not r["tool_calls"]:                                  # no tool asked for = the model says it is done
+            _trace(trace_file, {"step": step, "final": r["text"], "in": r["input_tokens"]})
+            on_step(f"step {step:>2} · final answer · in {r['input_tokens']:,} tok")
+            answer, stopped_by = r["text"], "done"
+            break
+
+        # Keep the model's request in the history (the provider needs it before the tool results).
+        history.append({"role": "assistant", "content": r["text"],
+                        "tool_calls": [{"id": c["id"], "type": "function",
+                                        "function": {"name": c["name"], "arguments": c["arguments"]}}
+                                       for c in r["tool_calls"]]})
+        for call in r["tool_calls"]:
+            key = _key(call["name"], call["arguments"])
+            if key in seen and seen[key].get("repeat_warned"):
+                stopped_by = f"stuck: repeated {call['name']}{key[1]}"          # 2nd repeat → stop
+                result = {"error": "Repeated call; the run is stopping."}
+            elif key in seen:                                                  # 1st repeat → warn, one chance
+                seen[key]["repeat_warned"] = True
+                result = {"warning": "You already made this exact call. The result is the same as before; "
+                                     "use it or try something different.", "previous_result": seen[key]["result"]}
+            elif call["name"] == "write_plan" and plan:
+                result = _write_plan(call["arguments"])                       # handled here, not a data tool
+                seen[key] = {"result": result}
+            else:
+                result = run_tool(call["name"], call["arguments"])
+                seen[key] = {"result": result}
+            history.append({"role": "tool", "tool_call_id": call["id"],
+                            "content": json.dumps(result, ensure_ascii=False, default=str)})
+            size = len(history[-1]["content"])
+            flag = " ERROR" if "error" in result else (" REPEAT" if "warning" in result else "")
+            on_step(f"step {step:>2} · {call['name']}({_short(call['arguments'])}) → {size:,} chars{flag}"
+                    f" · in {r['input_tokens']:,} tok")
+            _trace(trace_file, {"step": step, "tool": call["name"], "arguments": call["arguments"],
+                                "result": result, "in": r["input_tokens"], "out": r["output_tokens"]})
+
+    if stopped_by != "done":
+        answer = _progress_report(history, stopped_by, schemas, model_opts)
+        on_step(f"STOPPED: {stopped_by}")
+    summary = {"answer": answer, "stopped_by": stopped_by, "steps": step, "input_tokens": totals["in"],
+               "output_tokens": totals["out"], "seconds": round(time.perf_counter() - start, 1),
+               "trace_file": str(trace_file.relative_to(ROOT))}
+    _trace(trace_file, {k: v for k, v in summary.items() if k != "answer"})
+    return summary
+
+
+RATE_LIMIT_PAUSE_S = 60     # a tokens-per-minute limit is fully reset after one minute (D-117)
+
+
+def _call(history, schemas, model_opts, on_step):
+    """One model call. If it still fails on a rate limit after ask_model's 3 attempts, pause 60 s and try once more,
+    so a long run isn't thrown away. Returns None if that fails too (the loop then stops with a progress report)."""
+    for last_try in (False, True):
+        try:
+            return _ask(AGENT, None, history=history, tools=schemas, **model_opts)
+        except ModelCallFailed as err:
+            if "RateLimit" not in str(err) or last_try:
+                if "RateLimit" in str(err):
+                    return None
+                raise                                               # other errors (bad key, 400): fail loudly
+            on_step(f"         rate limit: pausing {RATE_LIMIT_PAUSE_S} s, then one more try")
+            time.sleep(RATE_LIMIT_PAUSE_S)
+
+
+# --- Stopping: never just die; say what was done and what is left ------------------------------------------
+def _progress_report(history, reason, schemas, model_opts):
+    """One last model call, tools still listed but not to be used, asking for a progress summary.
+    If that call fails or the model still asks for a tool, fall back to a plain list of the calls made."""
+    ask = {"role": "user", "content": f"STOP. The run was stopped by a safety limit: {reason}. Do not call any more "
+                                      "tools. In a few lines, say what you found so far and what is still left to do."}
+    try:
+        r = _ask(AGENT, None, history=[*history, ask], tools=schemas, **model_opts)
+        if not r["tool_calls"] and r["text"].strip():
+            return r["text"]
+    except ModelCallFailed:
+        pass
+    done = [f"{t['function']['name']}({t['function']['arguments']})"
+            for m in history if m["role"] == "assistant" for t in m.get("tool_calls", [])]
+    return "Stopped before finishing. Tool calls made so far:\n" + "\n".join(done)
+
+
+# --- Trace: one JSON line per event, full detail; the screen shows one short line per call (D-111) ----------
+def _trace(path, record):
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+
+
+def _short(arguments, width=70):
+    text = " ".join((arguments or "").split())
+    return text if len(text) <= width else text[:width] + "…"

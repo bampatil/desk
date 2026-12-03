@@ -21,3 +21,6 @@ docs/command-log.md
 sessions/
 .venv-linux/
 chroma/
+
+# Email drafts from draft_email (customer details; demo copies go to evidence/)
+outbox/

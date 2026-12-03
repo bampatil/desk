@@ -1,0 +1,11 @@
+Ch 7 stretch, runs 6 and 7: the same tasks as runs 3 and 5, with --plan (write_plan tool). Both crashed on Groq's
+tokens-per-minute limit before finishing (fixed by D-117), but the comparison is already visible:
+
+Run 6 (Apex, --plan): step 1 write_plan, then the SAME order as run 3 (find → orders → credits → stock → policy → draft).
+  Draft reached at step 7 (run 3 without plan: step 6). The plan cost 1 step and changed nothing else.
+  Crashed after step 7 (429: "Used 1745, Requested 7250" of 8,000 TPM).
+Run 7 (8 customers, --plan): step 1 write_plan ("1. Call find_orders for each of the 8 customers ..."), then
+  find_orders one customer per step again (steps 2-8, 10), delay_credits at step 9, and again a total nobody asked for
+  (calculate, step 11). 0 drafts by step 11 (run 5 without plan: 1 draft at step 11).
+  Crashed after step 11 (429).
+Traces: run6_plan_apex_trace.jsonl, run7_plan_8cust_trace.jsonl

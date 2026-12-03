@@ -119,6 +119,17 @@ def _client(provider):
                                       max_retries=0, timeout=60)
 
 
+MAX_WAIT_S = 30
+
+
+def _retry_after(err):
+    """Seconds the provider asks us to wait (the 'retry-after' header on a 429), capped; 0 if none given."""
+    try:
+        return min(float(err.response.headers.get("retry-after", 0)), MAX_WAIT_S)
+    except (AttributeError, TypeError, ValueError):     # no response (timeout, fake 429) or an odd header
+        return 0
+
+
 # --- ask_model ----------------------------------------------------------------------------------------
 def ask_model(system, user, history=None, provider=None, model=None, temperature=None,
               on_token=None, fake_429=False, json_schema=None, tools=None):
@@ -161,7 +172,7 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
             if shown or attempt == MAX_ATTEMPTS:
                 reason = "connection lost mid-answer" if shown else f"failed after {MAX_ATTEMPTS} attempts"
                 raise ModelCallFailed(f"Model call {reason}. Last error: {type(err).__name__}: {err}") from err
-            wait = BASE_DELAY_S * 2 ** (attempt - 1)
+            wait = max(BASE_DELAY_S * 2 ** (attempt - 1), _retry_after(err))   # a TPM limit needs seconds (D-113)
             print(f"[attempt {attempt}/{MAX_ATTEMPTS}] {type(err).__name__}; retrying in {wait}s ...",
                   file=sys.stderr)
             time.sleep(wait)

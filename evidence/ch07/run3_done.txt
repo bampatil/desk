@@ -1,0 +1,36 @@
+Ch 7, run 3: after D-115 (batch tools). Apex task completed end to end in one run: 7 steps, 22,120 input tokens,
+119.8 s. Matches ANSWER_KEY section 2 exactly: 5 orders, credits 856.50 / 840 / 2,500 (cap) / 119 / 1,749.75,
+out of stock MS-PIP-0112 and all of MS-10463; MS-10042 (cancelled), MS-10192 (exactly 5 days), MS-10198 (test) left out.
+Full trace: run3_trace.jsonl · draft: run3_draft_email.md
+
+$ desk ask "Find every Apex Industries order that was delivered or is still running more than 5 days late. For each one, give the delay credit due and say which items are in stock now. Then draft one apology email to Apex with the credits, quoting the policy."
+step  1 · find_orders({"customer":"Apex Industries","min_days_late":5}) → 937 chars · in 1,286 tok
+step  2 · delay_credits({"order_ids":["MS-10476","MS-10463","MS-10422","MS-10258","MS-10203"]}) → 824 chars · in 1,670 tok
+step  3 · get_orders({"order_ids":["MS-10476","MS-10463","MS-10422","MS-10258","MS-10203"]}) → 2,806 chars · in 2,091 tok
+[attempt 1/3] RateLimitError; retrying in 8.0s ...
+step  4 · check_stock({"skus":["MS-FST-0102","MS-FIT-0103","MS-BRG-0102","MS-PMP-0107","MS-P…) → 1,363 chars · in 3,249 tok
+[attempt 1/3] RateLimitError; retrying in 20.0s ...
+step  5 · search_policies({"query":"delay credit policy SHP-5.2"}) → 2,505 chars · in 3,924 tok
+[attempt 1/3] RateLimitError; retrying in 28.0s ...
+step  6 · draft_email({"body":"Dear Apex Industries Team,\n\nWe sincerely apologise for the …) → 97 chars · in 4,664 tok
+[attempt 1/3] RateLimitError; retrying in 30s ...
+[attempt 2/3] RateLimitError; retrying in 14.0s ...
+step  7 · final answer · in 5,236 tok
+
+I found five Apex Industries orders that are more than 5 days late (including the open orders MS‑10476 and MS‑10463). For each order the delay‑credit amount (per SHP‑5.2) was retrieved from **delay_credits**, and the current stock status of every SKU in those orders was obtained from **check_stock**.
+
+**Delay credits and stock**
+
+| Order | Status | Days late | Credit (₹) | Items in stock now |
+|-------|--------|-----------|-----------|--------------------|
+| MS‑10476 | processing | 7 | 856.50 | MS‑FST‑0102 (Hex Nut M8) – in stock; MS‑FIT‑0103 (Brass Union 1in) – in stock |
+| MS‑10463 | shipped | 10 | 840.00 | MS‑BRG‑0102 (6202‑ZZ bearing) – **out of stock**; MS‑PMP‑0107 (Self‑Priming Pump 1HP) – **out of stock** |
+| MS‑10422 | delivered | 7 | 2,500.00 (capped) | MS‑BRG‑0118, MS‑BRG‑0101, MS‑PIP‑0104 – in stock; MS‑PIP‑0112 – **out of stock** |
+| MS‑10258 | delivered | 6 | 119.00 | MS‑CHM‑0107 (Rust Remover Phosphoric) – in stock |
+| MS‑10203 | delivered | 9 | 1,749.75 | MS‑BRG‑0108, MS‑BRG‑0104, MS‑PMP‑0101, MS‑CHM‑0114 – all in stock |
+
+The credit calculations follow **SHP‑5.2**: "5 % of the order value excluding GST, capped at ₹2,500"【shipping.md#5】. Credits will be issued as GST credit notes per **GST‑5**【gst‑invoicing.md#5】.
+
+I drafted an apology email to Apex Industries that lists each order, the credit due, and the stock status, and references the policy. The draft is saved (not sent) as **outbox/20261203-113810_apology-and-delay-credit-for-your-recent.md**.
+
+--- stopped by: done · 7 steps · in 22,120 tokens · out 2,437 tokens · 119.8 s · trace: logs/traces/20261203-113658.jsonl

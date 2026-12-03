@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 7: The agent loop, from scratch. (Update this line when we move on.)
+Challenge 8: MCP. (Update this line when we move on.)

@@ -1,7 +1,7 @@
 """The `desk` command line. Reads what you typed and calls the right function.
 
     desk ingest                  load the policies into the vector store (safe to re-run)
-    desk ask "your question"     answer using tools: orders, stock, catalog, policies, quotes (--debug: tool calls)
+    desk ask "task"              the agent: works step by step with tools until done or a limit (--debug: full trace)
     desk chat                    interactive chat with memory
     desk extract <email file>    email → structured OrderRequest JSON  (--all: all 30 → results.jsonl)
     desk accuracy                score results.jsonl against the 15 hand labels
@@ -11,8 +11,9 @@ import argparse
 import json
 import sys
 
-from desk import chat, extract, rag, tools, usage
+from desk import agent, chat, extract, rag, usage
 from desk.llm import ModelCallFailed
+from desk.tools import ROOT
 
 
 def build_parser():
@@ -31,7 +32,8 @@ def build_parser():
     ask.add_argument("question", help="the question, in quotes")
     ask.add_argument("--fake-429", action="store_true",              # a switch: present = True
                      help="pretend the provider rate-limited us (to test retries)")
-    ask.add_argument("--debug", action="store_true", help="also print the retrieved chunks and their scores")
+    ask.add_argument("--debug", action="store_true", help="also print the full trace (every tool result)")
+    ask.add_argument("--plan", action="store_true", help="give the agent a write_plan tool (plan first, then work)")
     sub.add_parser("ingest", help="load data/policies into the vector store (safe to re-run)")
     ev = sub.add_parser("eval-rag", help="score retrieval on data/golden.jsonl (recall@5, MRR) → ablation table")
     ev.add_argument("step", help='name of this row in the ablation table, e.g. "1 naive"')
@@ -54,24 +56,18 @@ def main():
     args = build_parser().parse_args()      # reads sys.argv
 
     if args.command == "ask":
-        try:
-            result, trace = tools.ask_with_tools(args.question, model=args.model,   # tools from Ch 6 (D-109)
-                                                 temperature=args.temperature, fake_429=args.fake_429,
-                                                 provider=args.provider,
-                                                 on_token=lambda piece: print(piece, end="", flush=True))
-            if not trace:                              # answered without tools: the text was not streamed
-                print(result["text"], end="")
+        try:                                           # Ch 7: the agent loop (D-112); one line per step as it runs
+            run = agent.run(args.question, plan=args.plan, model=args.model, temperature=args.temperature,
+                            fake_429=args.fake_429, provider=args.provider)
         except ModelCallFailed as err:
             print(f"Error: {err}", file=sys.stderr)   # clear message, no traceback
             sys.exit(1)                                # non-zero exit code = "failed"
-        print()                                        # end the streamed line
-        # Usage footer, on every call (Ch 1 Done when)
-        print(f"\n--- {result['model']} · in {result['input_tokens']} tokens · out {result['output_tokens']} tokens"
-              f" · {result['latency_ms']} ms · est ${result['est_cost']:.4f}")
-        if args.debug:                                 # which tools the model asked for, and what they returned
-            print("\n--- tool calls (also in logs/tools.jsonl)")
-            for name, arguments, res in trace:
-                print(f"{name}({arguments}) → {json.dumps(res, ensure_ascii=False, default=str)[:160]}…")
+        print(f"\n{run['answer']}")
+        # Usage footer for the whole run (Ch 1 Done when), and where the full trace is
+        print(f"\n--- stopped by: {run['stopped_by']} · {run['steps']} steps · in {run['input_tokens']:,} tokens"
+              f" · out {run['output_tokens']:,} tokens · {run['seconds']} s · trace: {run['trace_file']}")
+        if args.debug:                                 # full trace: every tool result, untrimmed
+            print(open(ROOT / run["trace_file"], encoding="utf-8").read())
     elif args.command == "ingest":
         rag.ingest()
     elif args.command == "eval-faith":

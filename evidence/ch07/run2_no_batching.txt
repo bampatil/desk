@@ -1,0 +1,56 @@
+Ch 7, run 2: after D-114 (prompt: "call the same tool for several items in the same step"). The model ignored it:
+still one call per step → step limit again. The repeat detector fired at step 12 (check_stock MS-FST-0102 again →
+earlier result sent back, flagged REPEAT). Full trace: run2_trace.jsonl
+
+$ desk ask "Find every Apex Industries order that was delivered or is still running more than 5 days late. For each one, give the delay credit due and say which items are in stock now. Then draft one apology email to Apex with the credits, quoting the policy."
+step  1 · find_orders({"customer":"Apex Industries","min_days_late":5}) → 937 chars · in 1,256 tok
+step  2 · get_order({"order_id":"MS-10476"}) → 485 chars · in 1,640 tok
+step  3 · get_order({"order_id":"MS-10463"}) → 508 chars · in 1,856 tok
+step  4 · get_order({"order_id":"MS-10422"}) → 695 chars · in 2,079 tok
+[attempt 1/3] RateLimitError; retrying in 8.0s ...
+[attempt 2/3] RateLimitError; retrying in 2s ...
+step  5 · delay_credit({"order_id":"MS-10476"}) → 159 chars · in 2,391 tok
+[attempt 1/3] RateLimitError; retrying in 3.0s ...
+step  6 · get_order({"order_id":"MS-10258"}) → 397 chars · in 2,492 tok
+[attempt 1/3] RateLimitError; retrying in 19.0s ...
+step  7 · get_order({"order_id":"MS-10203"}) → 711 chars · in 2,678 tok
+[attempt 1/3] RateLimitError; retrying in 21.0s ...
+[attempt 2/3] RateLimitError; retrying in 2s ...
+step  8 · search_policies({"query":"delay credit policy SHP-5.2"}) → 2,505 chars · in 2,988 tok
+[attempt 1/3] RateLimitError; retrying in 20.0s ...
+step  9 · check_stock({"sku":"MS-FST-0102"}) → 109 chars · in 3,728 tok
+[attempt 1/3] RateLimitError; retrying in 28.0s ...
+step 10 · delay_credit({"order_id":"MS-10463"}) → 161 chars · in 3,805 tok
+[attempt 1/3] RateLimitError; retrying in 14.0s ...
+step 11 · delay_credit({"order_id":"MS-10422"}) → 176 chars · in 3,906 tok
+[attempt 1/3] RateLimitError; retrying in 30s ...
+[attempt 2/3] RateLimitError; retrying in 4.0s ...
+step 12 · check_stock({"sku":"MS-FST-0102"}) → 247 chars REPEAT · in 4,013 tok
+[attempt 1/3] RateLimitError; retrying in 30s ...
+[attempt 2/3] RateLimitError; retrying in 3.0s ...
+STOPPED: step limit (12)
+
+**What I have found so far**
+
+| Order ID | Status | Days late | Delay‑credit (SHP‑5.2) | Credit amount |
+|----------|--------|-----------|-----------------------|---------------|
+| MS‑10476 | processing | 7 | 5 % of pre‑GST value | ₹ 856.5 |
+| MS‑10463 | shipped | 10 | 5 % of pre‑GST value | ₹ 840 |
+| MS‑10422 | delivered | 7 | 5 % of pre‑GST value, capped at ₹ 2 500 | ₹ 2 500 |
+| MS‑10258 | delivered | 6 | **not yet calculated** |
+| MS‑10203 | delivered | 9 | **not yet calculated** |
+
+*The policy for delay credits is SHP‑5.2 – "For an order more than 5 days late the customer receives a delay credit of 5 % of the order value excluding GST, capped at ₹ 2 500"*【shipping.md#5】.
+
+**What is still missing**
+
+1. **Delay‑credit amounts** for orders **MS‑10258** and **MS‑10203** (need to call `delay_credit` for those two orders).
+2. **Stock status** for every SKU that appears in the five delayed orders (call `check_stock` for each distinct SKU).
+3. **Draft apology email** to Apex Industries that:
+   * lists each delayed order with its credit amount,
+   * states which items are currently in stock (or out of stock) for each order,
+   * includes the policy citation (SHP‑5.2) as required.
+
+These three steps remain before the task can be completed. Once the missing credits and stock checks are obtained, I can compose the final email draft.
+
+--- stopped by: step limit (12) · 12 steps · in 32,832 tokens · out 3,709 tokens · 214.0 s · trace: logs/traces/20261203-111708.jsonl

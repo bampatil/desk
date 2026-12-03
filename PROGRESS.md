@@ -12,7 +12,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 4  | Naive RAG                     | done   | 3 Dec | ch04   | correct citation 5/5 answerable ; out-of-scope → "not in the documents" ; retrieval ~70% (6 questions) |
 | 5  | Advanced RAG, measured        | done   | 3 Dec | ch05   | recall@5 0.78 → 0.97 ; MRR 0.62 → 0.88 ; exact SKU 4/4 ; faithful 40/40 after spot check |
 | 6  | Tool calling                  | done   | 3 Dec | ch06   | 3/3 Done-when ; 13/13 direct tool checks ; Apex task: 0 tool calls (needs a loop) |
-| 7  | Agent loop                    | todo   |      | ch07   | Apex task steps ___ ; quote correct yes/no    |
+| 7  | Agent loop                    | done   | 4 Dec | ch07   | Apex task 7 steps, 22k tokens, matches answer key ; budget stop reports progress ; plan tool: no gain |
 | U  | Unique: enquiry → quote       | todo   |      | demo   | quotes correct ___/10 ; minutes saved ___     |
 | 8  | MCP                           | future |      |        |                                               |
 | 9  | Context + memory              | future |      |        |                                               |
@@ -26,7 +26,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 ## Spend
 | Provider | Calls | Tokens in | Tokens out | Est. cost |
 |----------|-------|-----------|------------|-----------|
-| groq     | 279   | 251,727   | 99,717     | $0        |
+| groq     | 360   | 466,819   | 121,481    | $0        |
 | azure    | 17    | 15,482    | 3,280      | $0.0646   |
 | bedrock  | 18    | 33,195    | 3,975      | $0.1077   |
-(From `desk usage`, after Ch 6.)
+(From `desk usage`, after Ch 7.)

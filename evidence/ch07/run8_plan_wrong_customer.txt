@@ -1,0 +1,10 @@
+Ch 7 stretch, run 8: 8 customers with --plan, after D-117.
+- No crash: step 12 hit the rate limit, the loop paused 60 s, was refused again, and stopped. The progress-report call
+  was refused too, so the code fallback listed every tool call made (D-117 working as designed).
+- Same pattern as without a plan: write_plan, then find_orders one customer per step, then ONE delay_credits call
+  with 17 orders from 6 customers.
+- A REAL ERROR: the Apex draft (run8_wrong_draft_email.md) lists "MS-10115: Credit ₹2,500.00 (capped)", which is
+  Shree Ganesh Engineering Works' order, not Apex's. delay_credits returned order IDs without the customer, and the
+  model mixed them up. Fixed by D-118 (results now include the customer). It was only a draft, so a human reviewer
+  would have caught it before sending: the reason draft_email never sends.
+Trace: run8_plan_8cust_trace.jsonl

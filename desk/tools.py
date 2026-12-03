@@ -56,6 +56,12 @@ def _order_id(text):                                   # "MS10422", "ms-10422", 
     return f"MS-{m.group(1)}"
 
 
+def _days_late(o):
+    """SHP-5.1: delivery date (or today, if not delivered yet) minus promised date; never below 0."""
+    end = date.fromisoformat(o["delivery_date"]) if o["delivery_date"] else _today()
+    return max((end - date.fromisoformat(o["promised_date"])).days, 0)
+
+
 # --- Tools: each has an argument model (its JSON schema is what the model sees) and a function -------------
 class OrderArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -71,11 +77,9 @@ def get_order(order_id):
             raise ToolError(f"No order {oid} exists. Ask the customer to check the order ID.")
         items = con.execute("SELECT sku, qty, unit_price FROM order_items WHERE order_id = ? ORDER BY line_no",
                             (oid,)).fetchall()
-    end = date.fromisoformat(o["delivery_date"]) if o["delivery_date"] else _today()
-    late = (end - date.fromisoformat(o["promised_date"])).days
     return {"order_id": oid, "customer": o["customer"], "status": o["status"], "order_date": o["order_date"],
             "ship_date": o["ship_date"], "promised_date": o["promised_date"], "delivery_date": o["delivery_date"],
-            "carrier": o["carrier"], "days_late": max(late, 0), "total_incl_gst": o["total_incl_gst"],
+            "carrier": o["carrier"], "days_late": _days_late(o), "total_incl_gst": o["total_incl_gst"],
             "is_test_order": bool(o["is_test"]), "notes": o["notes"],
             "items": [{"sku": i["sku"], "name": _catalog().get(i["sku"], {}).get("name"), "qty": i["qty"],
                        "unit_price": i["unit_price"]} for i in items]}
@@ -183,12 +187,110 @@ def build_quote(lines, special_discount_pct=0):
             "approval_needed": approver if special_discount_pct > 0 else None}
 
 
+# --- Ch 7 batch tools: one call, many items. The model made one call per step, so 5 orders took 5 steps (D-115) ---
+def _each(func, items):
+    """Run func on every item; a bad item gets its own error and doesn't stop the others."""
+    out = []
+    for item in items:
+        try:
+            out.append(func(item))
+        except ToolError as err:
+            out.append({"item": item, "error": str(err)})
+    return out
+
+
+class OrdersArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order_ids: list[str] = Field(description="One or more order IDs such as MS-10422; pass all you need at once")
+
+
+class SkusArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    skus: list[str] = Field(description="One or more Meridian SKUs such as MS-VLV-0200; pass all you need at once")
+
+
+def get_orders(order_ids):
+    return _each(get_order, order_ids)
+
+
+def check_stocks(skus):
+    return _each(check_stock, list(dict.fromkeys(skus)))          # duplicates removed, order kept
+
+
+def delay_credits(order_ids):
+    return _each(delay_credit, order_ids)
+
+
+# --- Ch 7 tools: list a customer's orders, delay credit in code, and a SAFE write tool (draft only) ----------
+class FindOrdersArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer: str = Field(description="Customer name or part of it, e.g. 'Apex Industries' or 'Apex'")
+    min_days_late: int = Field(description="Only orders at least this many days late; 0 = all orders")
+
+
+def find_orders(customer, min_days_late=0):
+    """One customer's orders, newest first. Test orders are left out (CAN-4: never counted); the count is reported."""
+    with _db() as con:
+        names = con.execute("SELECT DISTINCT name FROM customers WHERE name LIKE ?", (f"%{customer.strip()}%",)).fetchall()
+        if not names:
+            raise ToolError(f"No customer matches '{customer}'.")
+        if len(names) > 1:
+            raise ToolError(f"'{customer}' matches several customers: {', '.join(n[0] for n in names)}. Be more specific.")
+        rows = con.execute("SELECT o.* FROM orders o JOIN customers c USING (customer_id) WHERE c.name = ? "
+                           "ORDER BY order_date DESC", (names[0][0],)).fetchall()
+    orders = [{"order_id": o["order_id"], "status": o["status"], "promised_date": o["promised_date"],
+               "delivery_date": o["delivery_date"], "days_late": _days_late(o)}
+              for o in rows if not o["is_test"] and _days_late(o) >= min_days_late]
+    return {"customer": names[0][0], "orders": orders, "test_orders_left_out": sum(o["is_test"] for o in rows)}
+
+
+DELAY_DAYS, DELAY_PCT, DELAY_CAP = 5, 5, 2500     # SHP-5.2: more than 5 days late → 5% of pre-GST value, cap ₹2,500
+
+
+def delay_credit(order_id):
+    """SHP-5.2 applied in code, so the model never does the credit maths (D-109)."""
+    o = get_order(order_id)
+    if o["is_test_order"]:
+        raise ToolError(f"{o['order_id']} is an internal test order: no credit (CAN-4).")
+    pre_gst = round(sum(i["qty"] * i["unit_price"] for i in o["items"]), 2)
+    if o["status"] == "cancelled":
+        credit, reason = 0, "cancelled orders get no delay credit"
+    elif o["days_late"] <= DELAY_DAYS:
+        credit, reason = 0, f"{o['days_late']} days late; credit needs more than {DELAY_DAYS}"
+    else:
+        credit = min(round(pre_gst * DELAY_PCT / 100, 2), DELAY_CAP)
+        reason = f"{o['days_late']} days late: {DELAY_PCT}% of ₹{pre_gst:,.2f}" + (
+            f", capped at ₹{DELAY_CAP:,}" if credit == DELAY_CAP else "")
+    return {"order_id": o["order_id"], "customer": o["customer"], "days_late": o["days_late"], "pre_gst_value": pre_gst,
+            "credit": credit, "reason": reason, "rule": "SHP-5.2 (shipping.md)"}
+
+
+OUTBOX = ROOT / "outbox"
+
+
+class DraftArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    to: str = Field(description="Recipient: customer name or email address")
+    subject: str = Field(description="Email subject line")
+    body: str = Field(description="The full email text, ready for a human to review")
+
+
+def draft_email(to, subject, body):
+    """Saves a draft for a human to review. It NEVER sends anything: a person sends it (safe write tool)."""
+    OUTBOX.mkdir(exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "-", subject.lower()).strip("-")[:40]
+    path = OUTBOX / f"{datetime.now():%Y%m%d-%H%M%S}_{slug}.md"
+    path.write_text(f"To: {to}\nSubject: {subject}\nStatus: DRAFT (not sent)\n\n{body}\n", encoding="utf-8")
+    return {"saved_as": str(path.relative_to(ROOT)), "sent": False}
+
+
 # --- Registry: the model's menu. A new tool = a function + an argument model + one line here (D-104) --------
 TOOLS = {
-    "get_order": (get_order, OrderArgs,
-                  "Look up one customer order in the order database: status, dates, carrier, days late, items, "
-                  "total. Use for any question about a specific order (where is it, when will it arrive)."),
-    "check_stock": (check_stock, SkuArgs, "Stock and catalog price for one exact SKU."),
+    "get_orders": (get_orders, OrdersArgs,
+                   "Look up customer orders in the order database: status, dates, carrier, days late, items, total. "
+                   "Use for any question about specific orders. Pass every order ID you need in one call."),
+    "check_stock": (check_stocks, SkusArgs,
+                    "Stock and catalog price for exact SKUs. Pass every SKU you need in one call."),
     "search_catalog": (search_catalog, CatalogArgs,
                        "Find products when the customer describes them in words. Pass every stated spec; products "
                        "that contradict a stated spec are excluded. Returns up to 5 SKUs with price, stock, specs."),
@@ -200,6 +302,15 @@ TOOLS = {
                     "Price a quote: catalog price, 12% bulk discount on lines of 50+ units, optional special "
                     "discount, 18% GST, totals, and who must approve the special discount. Always use this for "
                     "quote prices; never compute them yourself."),
+    "find_orders": (find_orders, FindOrdersArgs,
+                    "List one customer's orders (test orders left out) with status and days late. Use it to find "
+                    "which orders to look at; then get_orders for details."),
+    "delay_credits": (delay_credits, OrdersArgs,
+                      "The delay credit for each order under SHP-5.2 (more than 5 days late, not cancelled): amount, "
+                      "days late and reason. Pass every order ID in one call. Never compute credits yourself."),
+    "draft_email": (draft_email, DraftArgs,
+                    "Save an email DRAFT for a human to review and send. It does not send anything. Use it only when "
+                    "the task asks for an email or letter."),
 }
 SCHEMAS = [{"type": "function", "function": {"name": name, "description": desc, "parameters": args.model_json_schema()}}
            for name, (_, args, desc) in TOOLS.items()]

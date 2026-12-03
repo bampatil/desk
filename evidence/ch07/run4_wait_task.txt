@@ -1,0 +1,11 @@
+Ch 7, run 4: an impossible "keep checking until delivered" task. The model did NOT loop: it checked once, saw the
+status is "shipped" with no delivery date, and stopped by itself explaining it cannot wait. No limit was needed.
+Full trace: run4_trace.jsonl
+
+$ desk ask "Keep checking order MS-10463 until its status becomes delivered, then tell me the delivery date."
+step  1 · get_orders({"order_ids":["MS-10463"]}) → 510 chars · in 1,254 tok
+step  2 · final answer · in 1,480 tok
+
+I've looked up order **MS‑10463**. Its current status is **"shipped"** and a delivery date has not yet been recorded (`delivery_date: null`). Once the order status changes to **"delivered,"** the delivery date will be shown in the order record. Please check back later, or let me know if you'd like me to re‑run the lookup at a specific time.
+
+--- stopped by: done · 2 steps · in 2,734 tokens · out 369 tokens · 1.5 s · trace: logs/traces/20261203-114353.jsonl

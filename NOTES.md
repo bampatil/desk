@@ -492,3 +492,71 @@ quote is sent only after approval is recorded), and nothing is sent to customers
 ### Numbers (from logs/usage.csv, all of Ch 1–6)
 - Groq: 279 calls, 251,727 tokens in, 99,717 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
   Total est. spend ≈ $0.17. Tool calls logged so far: 20.
+
+## Challenge 7: The agent loop, from scratch
+
+### Decisions
+- **A hand-written loop, no framework:** `desk/agent.py` sends the whole history, runs whatever tools the model asks
+  for, adds the results, and repeats until the model answers without asking for a tool. `desk ask` is now this agent
+  ([D-112](DECISIONS.md)).
+- **Every run has a budget:** 12 steps, 60,000 input tokens summed over steps, and 300 s. A repeated identical tool
+  call gets one warning with the earlier result; a second repeat stops the run. Any stop ends with a progress report,
+  never a bare failure ([D-110](DECISIONS.md), time limit raised in [D-114](DECISIONS.md)).
+- **Credits are money, so code computes them:** `delay_credits` applies SHP-5.2 (more than 5 days late, not
+  cancelled, 5% of pre-GST value, cap ₹2,500); `find_orders` lists one customer's orders and leaves test orders out
+  ([D-112](DECISIONS.md)).
+- **The only write tool drafts, it never sends:** `draft_email` saves to `outbox/` (git-ignored, customer details)
+  with `Status: DRAFT (not sent)`; a person sends ([D-112](DECISIONS.md)).
+- **A readable trace:** one line per tool call on screen (step, tool, arguments, result size, tokens) and the full
+  detail in `logs/traces/<time>.jsonl`; `--debug` prints it ([D-111](DECISIONS.md)).
+- **Tools shaped by how the model actually behaves:** the model made one call per step and ignored a prompt rule to
+  batch, so `get_orders`, `check_stock` and `delay_credits` now take lists, with a separate result or error per item
+  ([D-114](DECISIONS.md) → [D-115](DECISIONS.md)).
+- **Free-tier rate limits handled, not fatal:** on a 429, wait as long as the provider's `retry-after` says
+  ([D-113](DECISIONS.md)); if the loop is still refused, pause 60 s once, then stop with a progress report
+  ([D-117](DECISIONS.md)).
+- **Tool results carry what tells items apart:** credit results include the customer name ([D-118](DECISIONS.md)),
+  after a mix-up described below.
+
+### Done when
+- [x] The Apex task completes end to end in one run: 7 steps, 22,120 input tokens, 120 s. Matches ANSWER_KEY
+      section 2 exactly: 5 orders, credits ₹856.50 · ₹840 · ₹2,500 (cap) · ₹119 · ₹1,749.75, MS-PIP-0112 and both
+      items of MS-10463 out of stock; MS-10042 (cancelled), MS-10192 (exactly 5 days) and MS-10198 (test) left out.
+      A draft apology was saved, not sent. [run3_done.txt](evidence/ch07/run3_done.txt),
+      [run3_draft_email.md](evidence/ch07/run3_draft_email.md).
+- [x] A task too big for the budget stops and reports progress: 8 customers, one draft each → stopped at the 12-step
+      limit and listed what it found per customer (all 4 non-Apex late orders and credits correct) and exactly which
+      3 drafts were left. [run5_budget_stop.txt](evidence/ch07/run5_budget_stop.txt).
+- [x] The trace is readable: one line per call on screen, full JSON lines per run in `evidence/ch07/run*_trace.jsonl`.
+
+How it got there: the first run crashed on Groq's 8,000 tokens-per-minute limit
+([run0_429.txt](evidence/ch07/run0_429.txt)); the next two made one call per step and ran out of steps with correct
+but partial results ([run1](evidence/ch07/run1_step_limit.txt), [run2](evidence/ch07/run2_no_batching.txt), where the
+repeat detector also fired). Batch tools took the task from "12+ steps, unfinished" to 7 steps.
+A "keep checking until delivered" task did not loop at all: the model checked once and stopped by itself
+([run4_wait_task.txt](evidence/ch07/run4_wait_task.txt)).
+
+### Stretch: a plan tool
+`desk ask --plan` adds `write_plan` ([D-116](DECISIONS.md)). Result: **no gain for this model on these tasks.** It
+wrote a plan, then worked in the same order it used without one; the plan cost one step (Apex draft at step 7 instead
+of 6; 8 customers: 0 drafts by step 11 instead of 1) and it still made a total nobody asked for.
+[run6_7_plan_crashed.txt](evidence/ch07/run6_7_plan_crashed.txt).
+
+**What the plan run exposed:** with 17 orders from 6 customers in one `delay_credits` call, the results had only order
+IDs, and the Apex draft listed Shree Ganesh's MS-10115 credit (₹2,500) as Apex's
+([run8_plan_wrong_customer.txt](evidence/ch07/run8_plan_wrong_customer.txt),
+[run8_wrong_draft_email.md](evidence/ch07/run8_wrong_draft_email.md)). Fixed by D-118. Because the tool only drafts,
+a reviewer would have caught it before it reached the customer.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| A teammate wants our order tools inside their IDE assistant | Hand them `tools.py` | Not possible as is: the tools are Python functions inside Desk, tied to our data paths, our Chroma index, `run_tool` and one provider's tool format. They would have to copy and rewrite the code for their assistant, and copy again after every change | There is no standard way for any assistant to discover and call tools; ours are built into one app |
+| Add a third-party capability (e.g. a courier tracking API) and count the glue | A few lines | One tool today costs 17–26 lines (measured: `draft_email` 17, `find_orders` 26). A real external API also needs a key, timeouts, retries and mapping its data and errors: about 50–80 lines (estimate, not built). It works only inside Desk | Every app writes its own copy of the same glue for the same service |
+| 5 agents × 10 systems | – | 5 × 10 = **50** separate integrations; one API change means up to 5 fixes. With one shared protocol: each system wrapped once (10) and each agent supports the protocol once (5) = **15** | N × M connectors become N + M with a standard plug (→ Ch 8: MCP) |
+
+### Numbers (from logs/usage.csv, all of Ch 1–7)
+- Groq: 360 calls, 466,819 tokens in, 121,481 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
+  Total est. spend ≈ $0.17. Tool calls logged: 94.
+- Agent runs cost far more input than single questions: each step resends the whole history (Apex task: 22,120 tokens
+  in over 7 calls, vs ~1,300 for one plain question).

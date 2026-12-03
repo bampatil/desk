@@ -1,0 +1,49 @@
+Ch 7, run 5: a task too big for the budget (8 customers; find_orders takes one customer, one draft per customer).
+Stopped by the 12-step limit and reported progress: what was found per customer and exactly which 3 drafts are left.
+Everything it found matches ANSWER_KEY section 2 ("late > 5 days but not Apex": MS-10015 Malabar, MS-10115 Shree
+Ganesh, MS-10164 and MS-10407 Ganga); credits re-checked with delay_credits: 2,500 / 413 / 271.50 / 2,500.
+Wasted steps: step 9 (a total nobody asked for) and step 12 (calculate("2500")). Full trace: run5_trace.jsonl
+
+$ desk ask "For each of these 8 customers: Apex Industries, Shree Ganesh Engineering Works, Kaveri Fabricators, Sahyadri Agro Equipments, Ganga Process Systems, Deccan Hydraulics, Malabar Marine Services, Thar Infra Projects: find their orders more than 5 days late, get the delay credits, and draft a separate apology email to each customer that has any."
+step  1 · find_orders({"customer":"Apex Industries","min_days_late":6}) → 810 chars · in 1,315 tok
+step  2 · find_orders({"customer":"Shree Ganesh Engineering Works","min_days_late":6}) → 814 chars · in 1,649 tok
+step  3 · find_orders({"customer":"Kaveri Fabricators","min_days_late":6}) → 194 chars · in 1,978 tok
+step  4 · find_orders({"customer":"Sahyadri Agro Equipments","min_days_late":6}) → 81 chars · in 2,079 tok
+step  5 · find_orders({"customer":"Ganga Process Systems","min_days_late":6}) → 451 chars · in 2,141 tok
+step  6 · find_orders({"customer":"Deccan Hydraulics","min_days_late":6}) → 74 chars · in 2,340 tok
+step  7 · find_orders({"customer":"Malabar Marine Services","min_days_late":6}) → 206 chars · in 2,398 tok
+step  8 · delay_credits({"order_ids":["MS-10476","MS-10463","MS-10422","MS-10258","MS-10203","…) → 1,504 chars · in 2,503 tok
+step  9 · calculate({"expression":"856.5+840+2500+119+1749.75"}) → 63 chars · in 3,244 tok
+step 10 · find_orders({"customer":"Thar Infra Projects","min_days_late":6}) → 76 chars · in 3,310 tok
+step 11 · draft_email({"body":"Dear Apex Industries Team,\n\nWe sincerely apologise for the …) → 97 chars · in 3,366 tok
+step 12 · calculate({"expression":"2500"}) → 38 chars · in 3,625 tok
+STOPPED: step limit (12)
+(429 retry lines removed: one or two per step, waits of 1–28 s)
+
+**What I've found so far**
+
+| Customer | Orders > 5 days late | Delay‑credit rows returned |
+|----------|---------------------|----------------------------|
+| Apex Industries | 6 orders (MS‑10476, MS‑10463, MS‑10422, MS‑10258, MS‑10203, MS‑10042 ‑ cancelled) | Credits for 5 non‑cancelled orders, total ₹6,065.25 |
+| Shree Ganesh Engineering Works | 6 orders (5 cancelled, 1 delivered MS‑10115) | Credit for MS‑10115 (₹2,500 – capped) |
+| Kaveri Fabricators | 1 order (MS‑10023 ‑ cancelled) | No credit (cancelled) |
+| Sahyadri Agro Equipments | No late orders | – |
+| Ganga Process Systems | 3 orders (MS‑10407, MS‑10164 delivered; MS‑10379 cancelled) | Credits for MS‑10407 (₹413) and MS‑10164 (₹271.50) |
+| Deccan Hydraulics | No late orders | – |
+| Malabar Marine Services | 1 order (MS‑10015 delivered) | Credit for MS‑10015 (₹2,500 – capped) |
+| Thar Infra Projects | No late orders | – |
+
+I have already drafted the apology email for **Apex Industries** (including the total credit amount).
+
+**What still needs to be done**
+
+1. Draft separate apology emails (with credit details) for the customers that have at least one credit:
+   * Shree Ganesh Engineering Works – credit for order MS‑10115 (₹2,500).
+   * Ganga Process Systems – credits for orders MS‑10407 (₹413) and MS‑10164 (₹271.50).
+   * Malabar Marine Services – credit for order MS‑10015 (₹2,500).
+
+2. No emails are needed for the other customers because they have no eligible delay credits (either no late orders or only cancelled orders).
+
+These are the remaining steps before the task is complete.
+
+--- stopped by: step limit (12) · 12 steps · in 29,948 tokens · out 3,088 tokens · 200.0 s · trace: logs/traces/20261203-114759.jsonl
