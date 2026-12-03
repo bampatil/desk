@@ -19,3 +19,5 @@ docs/command-log.md
 
 # Saved chat sessions (may contain customer details)
 sessions/
+.venv-linux/
+chroma/

@@ -1,6 +1,7 @@
 """The `desk` command line. Reads what you typed and calls the right function.
 
-    desk ask "your question"     send one question to the model
+    desk ingest                  load the policies into the vector store (safe to re-run)
+    desk ask "your question"     answer from the policies, with citations (--debug: show retrieved chunks)
     desk chat                    interactive chat with memory
     desk extract <email file>    email → structured OrderRequest JSON  (--all: all 30 → results.jsonl)
     desk accuracy                score results.jsonl against the 15 hand labels
@@ -10,9 +11,8 @@ import argparse
 import json
 import sys
 
-from desk import chat, extract, usage
-from desk.llm import ModelCallFailed, ask_model
-from desk.prompts import DESK
+from desk import chat, extract, rag, usage
+from desk.llm import ModelCallFailed
 
 
 def build_parser():
@@ -31,6 +31,8 @@ def build_parser():
     ask.add_argument("question", help="the question, in quotes")
     ask.add_argument("--fake-429", action="store_true",              # a switch: present = True
                      help="pretend the provider rate-limited us (to test retries)")
+    ask.add_argument("--debug", action="store_true", help="also print the retrieved chunks and their scores")
+    sub.add_parser("ingest", help="load data/policies into the vector store (safe to re-run)")
 
     sub.add_parser("chat", parents=[model_opts], help="interactive chat with memory (/reset /save /load /quit)")
     ext = sub.add_parser("extract", parents=[model_opts], help="email → OrderRequest JSON (one file, or --all)")
@@ -50,10 +52,10 @@ def main():
 
     if args.command == "ask":
         try:
-            result = ask_model(DESK, args.question, model=args.model,
-                               temperature=args.temperature, fake_429=args.fake_429,
-                               provider=args.provider,
-                               on_token=lambda piece: print(piece, end="", flush=True))  # stream to screen
+            result, chunks = rag.answer(args.question, model=args.model,      # RAG from Ch 4 (D-096)
+                                        temperature=args.temperature, fake_429=args.fake_429,
+                                        provider=args.provider,
+                                        on_token=lambda piece: print(piece, end="", flush=True))  # stream
         except ModelCallFailed as err:
             print(f"Error: {err}", file=sys.stderr)   # clear message, no traceback
             sys.exit(1)                                # non-zero exit code = "failed"
@@ -61,6 +63,12 @@ def main():
         # Usage footer, on every call (Ch 1 Done when)
         print(f"\n--- {result['model']} · in {result['input_tokens']} tokens · out {result['output_tokens']} tokens"
               f" · {result['latency_ms']} ms · est ${result['est_cost']:.4f}")
+        if args.debug:                                 # stretch: what retrieval actually found
+            print("\n--- retrieved chunks (similarity: 1 = identical)")
+            for c in chunks:
+                print(f"{c['score']:.3f}  [{c['id']}]  {c['text'][:90].replace(chr(10), ' ')}…")
+    elif args.command == "ingest":
+        rag.ingest()
     elif args.command == "chat":
         chat.run(provider=args.provider, model=args.model, temperature=args.temperature)
     elif args.command == "extract":

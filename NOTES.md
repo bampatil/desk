@@ -272,3 +272,62 @@ Full output: [evidence/ch03/accuracy.txt](evidence/ch03/accuracy.txt).
 ### Numbers (from logs/usage.csv, all of Ch 1–3)
 - Groq: 156 calls, 151,999 tokens in, 71,654 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
   Total est. spend ≈ **$0.17** of the $10 cap.
+
+## Challenge 4: Naive RAG
+
+### Decisions
+- **A vector store that keeps everything together:** Chroma stores each chunk's vector, text, source file and ID in
+  one place, and replacing a file's chunks by ID makes ingest idempotent without extra code; FAISS would store only
+  vectors ([D-093](DECISIONS.md)).
+- **An embedding model built for search, sized for the chunks:** `bge-small-en-v1.5` (local, free) is trained to
+  match questions to passages and reads 512 tokens, so a 500-token chunk is never cut; the popular all-MiniLM reads
+  only 256 and would have silently dropped half of every chunk ([D-094](DECISIONS.md)).
+- **Chunk size counted exactly:** 500 tokens with 50 overlap, counted by the embedding model's own tokenizer; chunks
+  are cut from the original text using token offsets, so nothing is altered ([D-095](DECISIONS.md)).
+- **One retrieval function for everything that follows:** `desk ask` always answers with RAG, and the search lives in
+  one function (`rag.search`) that Ch 5 improves and Ch 6 turns into a tool for the agent ([D-096](DECISIONS.md)).
+- **Chat answers from the documents too:** each chat turn retrieves for the new message and answers from the
+  chunks; the history keeps only the questions and answers, so old chunks don't fill the window
+  ([D-097](DECISIONS.md)). Without it, chat invented an email address and phone number.
+- **Heavy libraries load only when needed:** torch and Chroma are imported inside the RAG functions, so commands
+  like `desk usage` stay instant.
+
+### What was built
+`desk ingest` (12 policies → 14 chunks with IDs like `returns.md#1`), `desk ask` (question → top 4 chunks →
+answer from those chunks only, citing `[file#n]`, or exactly "not in the documents"), `desk ask --debug` (also prints
+the retrieved chunks and their similarity scores), and RAG in `desk chat`.
+
+### Done when
+- [x] Policy questions are answered with citations to the correct chunk: "return policy for opened items" →
+      "not accepted unless defective [returns-update-2026.md#1]", the current rule (Ch 3 without RAG said "7 days",
+      uncited); "discount for 100 units" → "12% [bulk-pricing.md#1]".
+- [x] An out-of-scope question gets "not in the documents": "free installation of pumps?" → `not in the documents`
+      (top score only 0.58).
+- [x] Ingest is idempotent: run twice, 14 chunks both times.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| Exact SKU `MS-VLV-0200` | Can't find the product | "a valve, 12-month warranty [warranty.md#1]", taken from the warranty table's prefix row; nothing about the product itself. Top score 0.565 | Only policies are indexed, not the catalog; and embeddings match meaning, not exact codes, so `MS-VLV-0200` and `MS-VLV-0201` look the same to them (→ Ch 5: catalog + keyword search) |
+| Answer inside a table ("discount for 100 units?") | Table may be missed | Correct: "12% [bulk-pricing.md#1]" (top score 0.672) | The whole policy fits in one chunk, so the table wasn't split. With smaller chunks a table can break across two |
+| The two disagreeing return policies ("how many days to return?") | May quote the old 30 days | Correct "14 days [returns-update-2026.md#1]", but both docs were retrieved (0.751 vs 0.721) | Nothing tells the model to prefer the later *Effective from* date; it chose the "(revised)" doc by luck. It also cited with 【】 instead of [] (format drift) |
+| Chat: "What is your return policy?" → "what about for bulk?" | Search loses the topic | Turn 2 retrieved bulk-pricing first (0.68) and answered about the bulk **discount**, not bulk **returns** | The search uses only the new message, "what about for bulk?"; the conversation is not part of the query (→ Ch 5: rewrite the follow-up into a full question first) |
+| How good is retrieval, as a number? | — | **About 70%**: right document first in 4 of 6 questions (67%), in the top 4 in 5 of 6 (83%) | Six questions is too few to trust, and with only 14 chunks a random top 4 already holds any given chunk ~29% of the time; a proper evaluation set is Ch 5 |
+
+Evidence: [evidence/ch04/breakit.txt](evidence/ch04/breakit.txt) (answers and similarity scores for every run).
+
+### Stretch
+- `desk ask --debug` prints the retrieved chunks with their similarity scores; chat prints them after every turn.
+  The scores made two things visible at once: weak matches still fill the top 4 (0.55–0.58 for an out-of-scope
+  question), and the old and new return policies score almost the same.
+
+### Observations
+- **Short documents become one chunk each:** 10 of 12 policies fit in 500 tokens, so a citation points to a whole
+  file, not the exact rule. Smaller or section-based chunks would make citations precise.
+- **Weak matches are still returned:** top-k always returns k chunks; only the prompt rule stops the model from using
+  irrelevant ones. A minimum score would let Desk say "no good match" before calling the model.
+- **RAG costs input tokens:** ~1,500 input tokens per question (4 chunks) against ~180 without retrieval.
+
+### Numbers (from logs/usage.csv, all of Ch 1–4)
+- Groq: 167 calls, 168,030 tokens in, 74,612 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
+  Total est. spend ≈ $0.17.

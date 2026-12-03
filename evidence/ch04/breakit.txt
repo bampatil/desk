@@ -1,0 +1,36 @@
+Ch 4 Break it and Done-when runs (groq / openai/gpt-oss-120b, Ubuntu WSL, 2026-12-03). 14 chunks from 12 policies.
+Scores = cosine similarity between question and chunk (1 = identical). Answers shortened only where marked "…".
+
+== Done when ==
+$ desk ingest            (run twice)  -> "Total in store: 14 chunks" both times (idempotent)
+$ desk ask --debug "What is the return policy for opened items?"
+Opened items are not accepted for return, unless the item is defective—in that case the Warranty Policy (WAR)
+applies instead. [returns-update-2026.md#1]
+  0.810 [returns-update-2026.md#1]  0.801 [returns.md#1]  0.723 [refunds.md#1]  0.686 [order-cancellation.md#1]
+$ desk ask --debug "Do you offer free installation of pumps at the customer's site?"
+not in the documents
+  0.580 [quotes-and-discounts.md#1]  0.560 [order-cancellation.md#1]  0.555 [returns-update-2026.md#1]  0.551 [bulk-pricing.md#1]
+
+== Break it 1: exact SKU ==
+$ desk ask --debug "What is MS-VLV-0200?"
+MS‑VLV‑0200 is a valve (SKU prefix MS‑VLV) and is covered by a 12‑month warranty for manufacturing defects [warranty.md#1].
+  0.565 [warranty.md#1]  0.498 [damaged-in-transit.md#1]  0.483 [returns-update-2026.md#1]  0.480 [quotes-and-discounts.md#1]
+
+== Break it 2: answer inside a table ==
+$ desk ask --debug "What discount do I get for 100 units?"
+You receive the automatic bulk discount of **12 %** off the catalog unit price for a line of 100 units. [bulk-pricing.md#1]
+  0.672 [bulk-pricing.md#1]  0.645 [quotes-and-discounts.md#1]  0.619 [quotes-and-discounts.md#2]  0.583 [refunds.md#1]
+
+== Break it 3: two policies that disagree (returns.md v2.0 30 days vs returns-update-2026.md v3.0 14 days) ==
+$ desk ask --debug "How many days do I have to return an item?"
+You have 14 days from the delivery date to request a return 【returns-update-2026.md#1】.
+  0.751 [returns-update-2026.md#1]  0.723 [damaged-in-transit.md#1]  0.721 [returns.md#1]  0.696 [refunds.md#1]
+
+== Break it 4: vague follow-up in chat ==
+you> What is your return policy?
+  … window 30 days for orders delivered before 1 July 2026 [returns.md#1], 14 days on or after [returns-update-2026.md#1] …
+  --- retrieved: returns.md#1 0.78  returns-update-2026.md#1 0.77  refunds.md#1 0.71  order-cancellation.md#1 0.67
+you> what about for bulk?
+  **Bulk discount policy** - A 12 % discount is applied automatically when the quantity of a single SKU … [bulk-pricing.md#1] …
+  --- retrieved: bulk-pricing.md#1 0.68  quotes-and-discounts.md#2 0.62  quotes-and-discounts.md#1 0.57  returns-update-2026.md#1 0.53
+(Before chat had RAG, the same two questions produced an invented email address and phone number.)

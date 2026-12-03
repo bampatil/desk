@@ -1,10 +1,12 @@
-"""`desk chat`: interactive conversation (Ch 2). "Memory" = resending the history on every turn."""
+"""`desk chat`: interactive conversation (Ch 2). "Memory" = resending the history on every turn.
+From Ch 4 every turn also retrieves policy chunks for the new message and answers from them (D-097)."""
 import json
 import re
 from pathlib import Path
 
+from desk import rag
 from desk.llm import ModelCallFailed, ask_model
-from desk.prompts import DESK
+from desk.prompts import RAG
 
 SESSIONS_DIR = Path(__file__).resolve().parent.parent / "sessions"   # git-ignored (D-081)
 WINDOW_TOKENS = 3000                                                 # history limit (D-080)
@@ -23,13 +25,21 @@ class Chat:
     def reset(self):
         self.history = []              # [{"role": "user" | "assistant", "content": "..."}, ...]
         self.last_input_tokens = 0     # exact size of the previous request, as reported by the provider
+        self.last_context_tokens = 0   # part of that request that was retrieved chunks (not in history)
+        self.last_chunks = []
         self.turns = self.total_in = self.total_out = 0
 
     def send(self, text, on_token=None):
-        dropped = self._fit_window(text)
-        result = ask_model(DESK, text, history=self.history, provider=self.provider, model=self.model,
+        chunks = rag.search(text)                  # naive: searches with the NEW message only (D-097)
+        context = "\n\n".join(f"[{c['id']}]\n{c['text']}" for c in chunks)
+        message = f"CONTEXT:\n{context}\n\nQUESTION: {text}"
+        dropped = self._fit_window(message)
+        result = ask_model(RAG, message, history=self.history, provider=self.provider, model=self.model,
                            temperature=self.temperature, on_token=on_token)
+        # history keeps the plain question, not the chunks: old context would only fill the window
         self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": result["text"]}]
+        self.last_context_tokens = estimate_tokens(context)   # sent last turn but not kept in history
+        self.last_chunks = chunks
         self.provider, self.model = result["provider"], result["model"]   # record what was really used (not "default")
         self.last_input_tokens = result["input_tokens"]
         self.turns += 1
@@ -40,10 +50,11 @@ class Chat:
     def _fit_window(self, new_text):
         """Drop the oldest question+answer pairs until the next request should fit in WINDOW_TOKENS.
         The first pair stays pinned: turn 1 often says who the customer is and which order (D-085)."""
-        if self.history:   # exact last request + the parts it didn't include yet (last answer, new question)
-            size = self.last_input_tokens + estimate_tokens(self.history[-1]["content"]) + estimate_tokens(new_text)
+        if self.history:   # exact last request − its chunks (not kept) + last answer + new message
+            size = (self.last_input_tokens - self.last_context_tokens
+                    + estimate_tokens(self.history[-1]["content"]) + estimate_tokens(new_text))
         else:
-            size = estimate_tokens(DESK) + estimate_tokens(new_text)
+            size = estimate_tokens(RAG) + estimate_tokens(new_text)
         dropped = 0
         while size > WINDOW_TOKENS and len(self.history) >= 4:     # keep pair 0, drop pair 1 (oldest unpinned)
             oldest_q, oldest_a = self.history[2:4]
@@ -94,6 +105,7 @@ def run(provider=None, model=None, temperature=None):
         note = f" · window dropped {dropped} old turn(s)" if dropped else ""
         print(f"\n--- turn {chat.turns} · in {result['input_tokens']} · out {result['output_tokens']}"
               f" · total in {chat.total_in} out {chat.total_out} · {result['latency_ms']} ms{note}")
+        print("--- retrieved: " + "  ".join(f"{c['id']} {c['score']:.2f}" for c in chat.last_chunks))
 
 
 def _read_message():

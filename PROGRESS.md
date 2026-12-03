@@ -9,7 +9,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 1  | One call                      | done   | 30 Nov | ch01   | avg latency 1205 ms (groq), tokens/call 155 in · 261 out |
 | 2  | Conversation                  | done   | 1 Dec | ch02   | max 2,593 tokens in (window 3,000); turn-2 recall: no (yes with first turn pinned); 5 formats in 5 runs |
 | 3  | Structured outputs            | done   | 2 Dec | ch03   | valid 100% (30/30) ; field accuracy 98% ; fake SKUs 0 ; 4 models 95–96% |
-| 4  | Naive RAG                     | todo   |      | ch04   | citations correct ___/10                      |
+| 4  | Naive RAG                     | done   | 3 Dec | ch04   | correct citation 5/5 answerable ; out-of-scope → "not in the documents" ; retrieval ~70% (6 questions) |
 | 5  | Advanced RAG, measured        | todo   |      | ch05   | recall@5 ___ (target ≥ 0.85) ; SKU match ___% |
 | 6  | Tool calling                  | todo   |      | ch06   | tool calls correct ___/10                     |
 | 7  | Agent loop                    | todo   |      | ch07   | Apex task steps ___ ; quote correct yes/no    |
@@ -26,7 +26,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 ## Spend
 | Provider | Calls | Tokens in | Tokens out | Est. cost |
 |----------|-------|-----------|------------|-----------|
-| groq     | 156   | 151,999   | 71,654     | $0        |
+| groq     | 167   | 168,030   | 74,612     | $0        |
 | azure    | 17    | 15,482    | 3,280      | $0.0646   |
 | bedrock  | 18    | 33,195    | 3,975      | $0.1077   |
-(From `desk usage`, after Ch 3.)
+(From `desk usage`, after Ch 4.)

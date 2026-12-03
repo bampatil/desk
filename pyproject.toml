@@ -13,6 +13,8 @@ dependencies = [
     "python-dotenv",   # reads .env into environment variables (D-067)
     "anthropic[bedrock]",   # SDK for Claude on AWS Bedrock (CLAUDE.md)
     "pydantic",        # schemas + validation for structured outputs (D-086)
+    "chromadb",        # local vector database for RAG (D-093)
+    "sentence-transformers",   # local embedding model bge-small, no API credits (D-094)
 ]
 
 [project.scripts]

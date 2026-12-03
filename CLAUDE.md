@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 4: Naive RAG. (Update this line when we move on.)
+Challenge 5: Advanced RAG, measured. (Update this line when we move on.)
