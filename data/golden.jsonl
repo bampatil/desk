@@ -1,0 +1,40 @@
+{"id": "g01", "type": "contradiction", "question": "How many days does a customer have to raise a return request?", "expected": ["RET-R-1"]}
+{"id": "g02", "type": "contradiction", "question": "Can a customer return an opened valve that is not defective?", "expected": ["RET-R-2"]}
+{"id": "g03", "type": "policy", "question": "Who pays the freight when goods are sent back to us?", "expected": ["RET-R-3"]}
+{"id": "g04", "type": "table", "question": "Who has to approve a refund of 15,000 rupees?", "expected": ["REF-2"]}
+{"id": "g05", "type": "policy", "question": "How long does it take for a refund to reach the customer?", "expected": ["REF-3"]}
+{"id": "g06", "type": "table", "question": "What discount applies to 60 units of one SKU?", "expected": ["BLK-1"]}
+{"id": "g07", "type": "policy", "question": "If I order 30 valves and 30 elbows, do I get the bulk discount?", "expected": ["BLK-1"]}
+{"id": "g08", "type": "policy", "question": "The price went up since the customer's last order. Which price do we quote?", "expected": ["BLK-2"]}
+{"id": "g09", "type": "table", "question": "Who can approve a special discount of 8%?", "expected": ["QTE-3"]}
+{"id": "g10", "type": "policy", "question": "What must a quotation include?", "expected": ["QTE-1"]}
+{"id": "g11", "type": "policy", "question": "A customer asks for a valve in words but does not say the thread type. What should we do?", "expected": ["QTE-2"]}
+{"id": "g12", "type": "table", "question": "How many extra days does delivery to Guwahati take?", "expected": ["SHP-2"]}
+{"id": "g13", "type": "policy", "question": "Can a 50 kg parcel go by India Post Speed Post?", "expected": ["SHP-3"]}
+{"id": "g14", "type": "policy", "question": "What compensation does a customer get if delivery is 8 days late?", "expected": ["SHP-5"]}
+{"id": "g15", "type": "policy", "question": "How can a customer track their shipment?", "expected": ["SHP-4"]}
+{"id": "g16", "type": "policy", "question": "How soon is an order dispatched after it is confirmed?", "expected": ["SHP-1"]}
+{"id": "g17", "type": "policy", "question": "What GST rate do we charge on our products?", "expected": ["GST-1"]}
+{"id": "g18", "type": "policy", "question": "When do we charge IGST instead of CGST and SGST?", "expected": ["GST-2"]}
+{"id": "g19", "type": "policy", "question": "A customer asks us to change the GSTIN on an invoice. Can we?", "expected": ["GST-3"]}
+{"id": "g20", "type": "policy", "question": "How is a delay credit or refund issued on the invoice side?", "expected": ["GST-5"]}
+{"id": "g21", "type": "table", "question": "What payment terms does a brand-new customer get?", "expected": ["CRD-1"]}
+{"id": "g22", "type": "policy", "question": "What happens to new orders if a customer has an invoice overdue by 20 days?", "expected": ["CRD-2"]}
+{"id": "g23", "type": "policy", "question": "Can a customer cancel an order that has not shipped yet?", "expected": ["CAN-1"]}
+{"id": "g24", "type": "policy", "question": "Can an order for pipes cut to length be cancelled?", "expected": ["CAN-3"]}
+{"id": "g25", "type": "policy", "question": "What should we do about a test order sitting on a customer's account?", "expected": ["CAN-4"]}
+{"id": "g26", "type": "policy", "question": "Within how many hours must transit damage be reported?", "expected": ["DMG-1"]}
+{"id": "g27", "type": "policy", "question": "Can acetone be sent by India Post?", "expected": ["HAZ-2"]}
+{"id": "g28", "type": "table", "question": "How long is the warranty on bearings?", "expected": ["WAR-1"]}
+{"id": "g29", "type": "paraphrase", "question": "My helmet cracked after it fell. Will you replace it for free?", "expected": ["WAR-1"]}
+{"id": "g30", "type": "followup", "history": [{"role": "user", "content": "Who approves refunds?"}, {"role": "assistant", "content": "Refunds up to Rs 5,000 are auto-approved; above that up to Rs 10,000 the Customer Operations Manager approves; above Rs 10,000 they are denied."}], "question": "and how long does it take?", "expected": ["REF-3"]}
+{"id": "g31", "type": "followup", "history": [{"role": "user", "content": "What GST rate applies to our products?"}, {"role": "assistant", "content": "A single GST rate applies to all products."}], "question": "and for a customer in another state?", "expected": ["GST-2"]}
+{"id": "g32", "type": "followup", "history": [{"role": "user", "content": "How long is the warranty on valves?"}, {"role": "assistant", "content": "Valves have a 12-month warranty."}], "question": "what about pumps?", "expected": ["WAR-1"]}
+{"id": "g33", "type": "catalog-exact", "question": "What is MS-VLV-0200?", "expected": ["MS-VLV-0200"]}
+{"id": "g34", "type": "catalog-exact", "question": "Price and stock of MS-PMP-0102?", "expected": ["MS-PMP-0102"]}
+{"id": "g35", "type": "catalog-exact", "question": "Is MS-BRG-0102 in stock?", "expected": ["MS-BRG-0102"]}
+{"id": "g36", "type": "catalog-exact", "question": "Give me the details of MS-FST-0102.", "expected": ["MS-FST-0102"]}
+{"id": "g37", "type": "catalog-words", "question": "2 inch brass ball valve with NPT thread", "expected": ["MS-VLV-0201"]}
+{"id": "g38", "type": "catalog-words", "question": "6202 bearing with rubber seals on both sides", "expected": ["MS-BRG-0103"]}
+{"id": "g39", "type": "catalog-words", "question": "1 HP openwell submersible pump, single phase", "expected": ["MS-PMP-0102"]}
+{"id": "g40", "type": "catalog-words", "question": "PTFE tape 19 mm, 15 metre roll", "expected": ["MS-CHM-0101"]}

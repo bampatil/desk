@@ -331,3 +331,99 @@ Evidence: [evidence/ch04/breakit.txt](evidence/ch04/breakit.txt) (answers and si
 ### Numbers (from logs/usage.csv, all of Ch 1–4)
 - Groq: 167 calls, 168,030 tokens in, 74,612 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
   Total est. spend ≈ $0.17.
+
+## Challenge 5: Advanced RAG, measured
+
+### Decisions
+- **Measure first, with answers that survive re-chunking:** a 40-question golden set (policy rules, tables, the two
+  contradicting return policies, a paraphrase, chat follow-ups, exact SKUs and products described in words). Each
+  question maps to a section ID or SKU, not a chunk number, so every step is scored on the same answers
+  ([D-098](DECISIONS.md)). A hit counts only if the chunk contains the section's heading, not a passing mention.
+- **Keyword search beside vector search:** BM25 (`rank_bm25`, pure Python) finds exact codes that embeddings blur;
+  the two rankings are merged by reciprocal rank fusion, which uses positions, not scores, so the two different
+  scales never need comparing ([D-099](DECISIONS.md)).
+- **A small local reranker:** a MiniLM cross-encoder re-scores the best 20 and keeps 5; small enough that the Ch 7
+  agent can search many times per task without slowing down ([D-100](DECISIONS.md)).
+- **An LLM judge, checked by hand:** faithfulness is judged by gpt-oss-120b on Groq (free), and every answer it
+  flagged was checked manually ([D-101](DECISIONS.md)).
+- **The catalog is indexed, and products are filtered by stated specs:** one chunk per SKU; a product whose size,
+  thread, pressure or material contradicts what the customer wrote is dropped, so "2 inch brass NPT" can never
+  return a BSP or 1½-inch valve. This is the core of the unique feature and of Ch 6's `find_sku`
+  ([D-102](DECISIONS.md)).
+- **The newest policy wins, by metadata:** every chunk carries its document's title, Doc ID and effective date;
+  when two versions of a policy are retrieved, only the latest is kept, and the answer names the policy and its date
+  ([D-103](DECISIONS.md)).
+
+### What was built
+`desk eval-rag "<step>"` (recall@5 and MRR on the golden set, one ablation row per run), `desk eval-faith`
+(answers + LLM judge), section-based chunks with a context header (`Returns Policy (revised) · RET-R-1. Return
+window · effective 2026-07-01`), catalog indexing, hybrid search, reranking, query rewriting for chat follow-ups, the
+latest-version filter and the spec filter, all inside the one `rag.search()` function.
+
+### Ablation table (40 golden questions)
+| Step | recall@5 | MRR |
+|---|---|---|
+| 1. Naive (Ch 4): 500-token windows, vectors only, policies only | 0.78 | 0.62 |
+| 2. + Structure-aware chunks: one per section, with title · section · effective-date header | 0.78 | 0.64 |
+| 3a. + Catalog indexed (one chunk per SKU), vectors only | 0.90 | 0.73 |
+| 3b. + Hybrid: BM25 + vectors, merged by RRF | 0.93 | 0.80 |
+| 4. + Reranker (best 20 → keep 5) | 0.93 | 0.84 |
+| 5. + Query rewriting for chat follow-ups | 0.95 | 0.86 |
+| 6. + Latest-effective-date filter | **0.97** | **0.88** |
+| 7. + Spec filter on catalog hits | 0.97 | 0.88 |
+
+What each step showed:
+- **2:** the test became much harder (a hit now needs the right *section* of 46 chunks, not the right *file* of 14)
+  and still passed; citations now point to the exact rule.
+- **3a:** adding 200 products helped product questions but **pushed policy chunks out** ("return an opened valve"
+  retrieved valve products). Adding data can hurt other questions; only measurement shows it.
+- **3b:** BM25 found every exact SKU (4/4) and brought the policies back.
+- **4:** recall unchanged, MRR up: the reranker improves *order*. It fixed "track a shipment" but lost "Guwahati"
+  (it doesn't know Guwahati is in Assam).
+- **5:** all chat follow-ups found (3/3): "what about pumps?" is rewritten to a full question before searching.
+- **6:** the old return policy is now filtered out, which also freed a slot for the shipping-zones table.
+- **7:** neutral on this set, which has no wrong-spec traps; kept because it removes look-alike products
+  (BSP for NPT) that recall@5 does not measure.
+- **Still missed:** g29 "my helmet cracked, free replacement?": helmet products outrank the warranty rule.
+
+Full table: [evidence/ch05/ablation.md](evidence/ch05/ablation.md); golden set: `data/golden.jsonl`.
+
+### Faithfulness
+Judge: **34/40 answers fully supported (0.85)**. After checking all 6 flagged answers by hand: **0 unfaithful
+claims**. Two were honest "not in the documents" (retrieval misses) mislabelled by the judge, and four were judge
+false alarms; once the judge even misread a correct date as wrong. An LLM judge is a first filter, not a verdict.
+Detail: [evidence/ch05/faithfulness_spotcheck.md](evidence/ch05/faithfulness_spotcheck.md). The check also exposed
+that answers used 4 chunks while recall was measured at 5; answers now use 5.
+
+### Done when
+- [x] The ablation table exists and recall@5 ≥ 0.85: **0.97** (MRR 0.88).
+- [x] Exact SKU lookup works: 4/4 exact-SKU questions retrieve the product first.
+- [x] The contradictory-policy question is answered from the newer document, and says so: "You have **14 days** …
+      *Returns Policy (revised), effective 2026-07-01* [returns-update-2026.md#2]"; the old 30-day chunk is filtered out.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| "Where is order MS10422 right now?" | Can't know | "not in the documents"; reranker scores −8 to −10 (nothing relevant) | Order status is live data in `orders.db`; search over documents can never answer it (→ Ch 6: a tool that queries the database) |
+| "What is a 12% bulk discount on 340 units at ₹1,875 each?" | Arithmetic may be wrong | ₹1,650 per unit, ₹225 off, **₹76,500** total discount: correct by hand, but no line total or GST | A language model is not a calculator; correct here, guaranteed nowhere. Money on a quote must be computed in code (→ Ch 6 `build_quote`) |
+| "Cancel that order." | Can't act | "not in the documents", although the cancellation policy was retrieved with high scores | RAG can only answer, not act, and "that order" refers to nothing (→ Ch 6 tools, Ch 7 agent) |
+
+Evidence: [evidence/ch05/breakit.txt](evidence/ch05/breakit.txt).
+
+### Stretch
+- **Catalog indexed** (guide stretch), plus a spec filter beyond the guide. PDF / multimodal parsing skipped: there
+  are no PDFs in the data.
+
+### Observations
+- **Smaller chunks are cheaper as well as sharper:** the contradictory-policy answer used 699 input tokens versus
+  ~1,540 in Ch 4.
+- **Reranker scores show confidence:** about +6 for a strong match, −8 for nothing relevant. A threshold could let
+  Desk say "nothing found" without calling the model.
+- **Filtering the old policy has a cost:** the revised returns policy applies to orders delivered from 1 July 2026; a
+  question about an older order now gets the new 14-day rule.
+- **Free-tier limits shape evaluation:** each faithfulness question costs ~3,500 tokens; Groq allows 8,000 per minute,
+  so the run needed pauses, a retry and the ability to resume.
+
+### Numbers (from logs/usage.csv, all of Ch 1–5)
+- Groq: 265 calls, 240,286 tokens in, 96,398 out, $0. Azure: 17 calls, $0.065. Bedrock: 18 calls, $0.108.
+  Total est. spend ≈ $0.17.

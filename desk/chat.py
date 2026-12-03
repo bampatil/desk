@@ -30,7 +30,7 @@ class Chat:
         self.turns = self.total_in = self.total_out = 0
 
     def send(self, text, on_token=None):
-        chunks = rag.search(text)                  # naive: searches with the NEW message only (D-097)
+        chunks = rag.search(text, history=self.history)   # follow-ups are rewritten into a full query (Ch 5)
         context = "\n\n".join(f"[{c['id']}]\n{c['text']}" for c in chunks)
         message = f"CONTEXT:\n{context}\n\nQUESTION: {text}"
         dropped = self._fit_window(message)
@@ -105,6 +105,8 @@ def run(provider=None, model=None, temperature=None):
         note = f" · window dropped {dropped} old turn(s)" if dropped else ""
         print(f"\n--- turn {chat.turns} · in {result['input_tokens']} · out {result['output_tokens']}"
               f" · total in {chat.total_in} out {chat.total_out} · {result['latency_ms']} ms{note}")
+        if chat.last_chunks and chat.last_chunks[0]["query"] != line:      # show what the search actually used
+            print(f"--- searched for: {chat.last_chunks[0]['query']}")
         print("--- retrieved: " + "  ".join(f"{c['id']} {c['score']:.2f}" for c in chat.last_chunks))
 
 

@@ -15,6 +15,7 @@ dependencies = [
     "pydantic",        # schemas + validation for structured outputs (D-086)
     "chromadb",        # local vector database for RAG (D-093)
     "sentence-transformers",   # local embedding model bge-small, no API credits (D-094)
+    "rank_bm25",       # keyword search for hybrid retrieval (D-099)
 ]
 
 [project.scripts]

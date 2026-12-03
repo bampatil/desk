@@ -14,8 +14,22 @@ each excerpt starts with its ID in square brackets, like [returns.md#2].
 
 Rules:
 - After every claim, cite the excerpt it comes from, exactly as written, e.g. [returns.md#2].
+- Each policy excerpt starts with a header line: title · section · effective date. When you answer from a policy,
+  name the policy and its effective date (e.g. "Returns Policy (revised), effective 2026-07-01").
 - If the context does not contain the answer, reply exactly: not in the documents
 - Do not use outside knowledge. Do not guess. Be brief. Prices are in Indian rupees (₹)."""
+
+# Ch 5: faithfulness judge. Is every claim in the answer backed by the retrieved context?
+JUDGE = """You check whether an ANSWER is faithful to the CONTEXT it was given.
+List every factual claim in the ANSWER that is NOT stated in the CONTEXT and cannot be worked out directly from it
+(simple arithmetic on numbers in the context counts as supported). Citations like [file#n] are not claims.
+verdict: "supported" = no unsupported claims; "partly" = some claims unsupported; "unsupported" = the main answer is
+not in the context; "no_answer" = the answer only says the information is not in the documents."""
+
+# Ch 5: turn a chat follow-up into a standalone search query before retrieval.
+REWRITE = """Rewrite the user's FOLLOW-UP into one standalone search query, using the CONVERSATION to fill in what
+it refers to (for example "what about pumps?" after a question about warranty → "warranty period for pumps").
+Keep product codes, numbers and names exactly as written. Return only the query, nothing else."""
 
 # Ch 3: email → OrderRequest JSON. {today} is filled in by extract.py.
 EXTRACT = """You read one customer email sent to Meridian Supply Co. and return it as JSON in the given schema.

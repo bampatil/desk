@@ -33,6 +33,9 @@ def build_parser():
                      help="pretend the provider rate-limited us (to test retries)")
     ask.add_argument("--debug", action="store_true", help="also print the retrieved chunks and their scores")
     sub.add_parser("ingest", help="load data/policies into the vector store (safe to re-run)")
+    ev = sub.add_parser("eval-rag", help="score retrieval on data/golden.jsonl (recall@5, MRR) → ablation table")
+    ev.add_argument("step", help='name of this row in the ablation table, e.g. "1 naive"')
+    sub.add_parser("eval-faith", help="answer the golden questions and LLM-judge faithfulness (~80 Groq calls)")
 
     sub.add_parser("chat", parents=[model_opts], help="interactive chat with memory (/reset /save /load /quit)")
     ext = sub.add_parser("extract", parents=[model_opts], help="email → OrderRequest JSON (one file, or --all)")
@@ -64,11 +67,15 @@ def main():
         print(f"\n--- {result['model']} · in {result['input_tokens']} tokens · out {result['output_tokens']} tokens"
               f" · {result['latency_ms']} ms · est ${result['est_cost']:.4f}")
         if args.debug:                                 # stretch: what retrieval actually found
-            print("\n--- retrieved chunks (similarity: 1 = identical)")
+            print("\n--- retrieved chunks (reranker score: higher = more relevant)")
             for c in chunks:
                 print(f"{c['score']:.3f}  [{c['id']}]  {c['text'][:90].replace(chr(10), ' ')}…")
     elif args.command == "ingest":
         rag.ingest()
+    elif args.command == "eval-faith":
+        rag.evaluate_faithfulness()
+    elif args.command == "eval-rag":
+        rag.evaluate(args.step)
     elif args.command == "chat":
         chat.run(provider=args.provider, model=args.model, temperature=args.temperature)
     elif args.command == "extract":
