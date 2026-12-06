@@ -6,6 +6,7 @@
 Sections: limits · the loop · stopping with a progress report · trace.
 """
 import json
+import os
 import time
 from datetime import datetime
 
@@ -13,12 +14,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from desk.llm import ModelCallFailed
 from desk.prompts import AGENT
-from desk.tools import ROOT, SCHEMAS, _ask, run_tool
+from desk.mcp_client import Toolbox
+from desk.tools import ROOT, _ask      # _ask = ask_model + one retry on a 400; not a tool
 
 # --- Limits: an agent can wander, so every run has a budget (D-110) -----------------------------------------
-MAX_STEPS = 12              # model calls
-MAX_INPUT_TOKENS = 60_000   # summed over all steps (each step resends the whole history)
-MAX_SECONDS = 300           # wall clock; free-tier 429 waits alone take 2–3 min (D-114)
+MAX_STEPS = int(os.environ.get("DESK_MAX_STEPS", 12))                      # model calls (env: Break it only)
+MAX_INPUT_TOKENS = int(os.environ.get("DESK_MAX_INPUT_TOKENS", 60_000))    # summed over steps (history resent)
+MAX_SECONDS = int(os.environ.get("DESK_MAX_SECONDS", 300))   # wall clock; free-tier 429 waits alone take 2–3 min (D-114)
 TRACE_DIR = ROOT / "logs" / "traces"
 
 
@@ -55,8 +57,17 @@ def _key(name, arguments):
 def run(task, on_step=print, plan=False, **model_opts):
     """Run the task to the end. Returns {"answer", "stopped_by", "steps", "input_tokens", "output_tokens",
     "seconds", "trace_file"}. stopped_by = "done" when the model finished by itself.
-    plan=True adds the write_plan tool (stretch), so step counts can be compared with and without it."""
-    schemas = [*SCHEMAS, PLAN_SCHEMA] if plan else SCHEMAS
+    plan=True adds the write_plan tool (stretch), so step counts can be compared with and without it.
+    Ch 8: the agent has NO business tools of its own; it discovers them from the MCP servers in mcp_servers.json."""
+    box = Toolbox.open()                                           # ⭐ start/connect servers, discover their tools
+    try:
+        return _run(task, box, on_step, plan, model_opts)
+    finally:
+        box.close()
+
+
+def _run(task, box, on_step, plan, model_opts):
+    schemas = [*box.schemas, PLAN_SCHEMA] if plan else box.schemas
     start = time.perf_counter()
     history = [{"role": "user", "content": task}]
     seen = {}                                   # call key → result, for the repeat detector
@@ -109,7 +120,7 @@ def run(task, on_step=print, plan=False, **model_opts):
                 result = _write_plan(call["arguments"])                       # handled here, not a data tool
                 seen[key] = {"result": result}
             else:
-                result = run_tool(call["name"], call["arguments"])
+                result = box.call(call["name"], call["arguments"])          # ⭐ over MCP to whichever server
                 seen[key] = {"result": result}
             history.append({"role": "tool", "tool_call_id": call["id"],
                             "content": json.dumps(result, ensure_ascii=False, default=str)})

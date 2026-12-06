@@ -14,7 +14,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 6  | Tool calling                  | done   | 3 Dec | ch06   | 3/3 Done-when ; 13/13 direct tool checks ; Apex task: 0 tool calls (needs a loop) |
 | 7  | Agent loop                    | done   | 4 Dec | ch07   | Apex task 7 steps, 22k tokens, matches answer key ; budget stop reports progress ; plan tool: no gain |
 | U  | Unique: enquiry → quote       | todo   |      | demo   | quotes correct ___/10 ; minutes saved ___     |
-| 8  | MCP                           | future |      |        |                                               |
+| 8  | MCP                           | done   | 6 Dec | ch08   | same server: agent + Claude Code ; auth 5/5 ; 46 tools = 4,539 tok for "hi" (10 tools: 1,463) |
 | 9  | Context + memory              | future |      |        |                                               |
 | 10 | Harness                       | future |      |        |                                               |
 | 11 | Durable workflows             | future |      |        |                                               |
@@ -26,7 +26,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 ## Spend
 | Provider | Calls | Tokens in | Tokens out | Est. cost |
 |----------|-------|-----------|------------|-----------|
-| groq     | 360   | 466,819   | 121,481    | $0        |
+| groq     | 402   | 598,296   | 131,520    | $0        |
 | azure    | 17    | 15,482    | 3,280      | $0.0646   |
 | bedrock  | 18    | 33,195    | 3,975      | $0.1077   |
-(From `desk usage`, after Ch 7.)
+(From `desk usage`, after Ch 8.)

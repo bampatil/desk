@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "meridian-ops": {
+      "type": "stdio",
+      "command": "wsl",
+      "args": ["-e", "bash", "-lc", "cd /mnt/d/adventures/ai_hackathon && ~/venvs/desk/bin/python -m desk.mcp_server"]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "Ch 8 Break it #1: five servers (meridian-ops x5, tool names prefixed so they don't clash = 45 tools) + fetch = 46 tools.",
+  "servers": {
+    "ops1": {"transport": "stdio", "command": "python", "args": ["-m", "desk.mcp_server"]},
+    "ops2": {"transport": "stdio", "command": "python", "args": ["-m", "desk.mcp_server"], "env": {"MCP_TOOL_PREFIX": "s2_"}},
+    "ops3": {"transport": "stdio", "command": "python", "args": ["-m", "desk.mcp_server"], "env": {"MCP_TOOL_PREFIX": "s3_"}},
+    "ops4": {"transport": "stdio", "command": "python", "args": ["-m", "desk.mcp_server"], "env": {"MCP_TOOL_PREFIX": "s4_"}},
+    "ops5": {"transport": "stdio", "command": "python", "args": ["-m", "desk.mcp_server"], "env": {"MCP_TOOL_PREFIX": "s5_"}},
+    "fetch": {"transport": "stdio", "command": "python", "args": ["-m", "mcp_server_fetch"]}
+  }
+}

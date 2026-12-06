@@ -1,0 +1,17 @@
+Ch 8 Break it #1 and #2 (user's terminal, 6 Dec 2026, Groq). Traces: bi1_*_trace.jsonl, bi2_30_steps_trace.jsonl
+
+#1  Same "hi", step-1 input tokens:
+$ desk ask "hi"                                                         → in 1,463 tok  (2 servers, 10 tools)
+$ DESK_MCP_CONFIG=scripts/ch08_five_servers.json desk ask "hi"          → in 4,539 tok  (6 servers, 46 tools)
+36 extra tools = +3,076 tokens (~85 tokens per tool), paid on EVERY step. Predicted ~8,500 (30,830 chars / ~4) and a
+Groq refusal: wrong. The provider sends tool schemas to the model in a compact form, so chars/4 over-estimated ~2x.
+
+#2  30-step task (one check_stock per SKU), then "write my original instruction word for word":
+step  1 · check_stock({"skus":["MS-BRG-0100","MS-BRG-0106",... all 30]}) → 3,217 chars · in 1,698 tok   ← ignored "never several in one call"
+step  2 · check_stock({"skus":["MS-BRG-0100"]}) → 106 chars · in 3,253 tok                           ← then redid them one by one
+...  (one RateLimitError wait per step, 1-30 s; two 60 s pauses)
+step 24 · check_stock({"skus":["MS-PMP-0100"]}) → 113 chars · in 4,950 tok
+step 25 · final answer · in 5,029 tok                                                                 ← stopped; 6 SKUs never checked singly
+Answer: instruction quoted word for word (correct); out of stock: MS-BRG-0124 (correct, checked against catalog.csv).
+--- stopped by: done · 25 steps · in 100,746 tokens · out 7,345 tokens · 631.6 s
+Input per step grew 1,698 → 5,029 (history resent every step). Total input 100,746 tokens for a job one call did at step 1.

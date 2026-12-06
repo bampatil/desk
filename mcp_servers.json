@@ -1,0 +1,21 @@
+{
+  "_comment": "MCP servers the Desk agent connects to (D-122). stdio: the agent starts the server itself. http: the server must already be running; token_env names the .env variable holding the token (never the token itself). Set \"enabled\": false to skip one.",
+  "servers": {
+    "meridian-ops": {
+      "transport": "stdio",
+      "command": "python",
+      "args": ["-m", "desk.mcp_server"]
+    },
+    "fetch": {
+      "transport": "stdio",
+      "command": "python",
+      "args": ["-m", "mcp_server_fetch"]
+    },
+    "meridian-ops-http": {
+      "enabled": false,
+      "transport": "http",
+      "url": "http://127.0.0.1:8000/mcp",
+      "token_env": "MCP_WRITE_TOKEN"
+    }
+  }
+}

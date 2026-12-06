@@ -560,3 +560,49 @@ a reviewer would have caught it before it reached the customer.
   Total est. spend ≈ $0.17. Tool calls logged: 94.
 - Agent runs cost far more input than single questions: each step resends the whole history (Apex task: 22,120 tokens
   in over 7 calls, vs ~1,300 for one plain question).
+
+## Challenge 8: MCP
+
+### Decisions
+- **Official `mcp` SDK (2.3), server and client** ([D-119](DECISIONS.md)). In 2.x `FastMCP` is renamed `MCPServer`.
+- **`meridian-ops` is a thin door, not a copy:** `desk/mcp_server.py` registers every entry of the Ch 6 `TOOLS`
+  registry and calls the same `run_tool`, so validation, structured errors and the tool log are unchanged. Each tool's
+  input schema is copied from its pydantic argument model ([D-120](DECISIONS.md)).
+- **All three MCP kinds:** 9 tools; 12 policy documents as resources `policy://<file>`, each listed with Doc ID,
+  version and effective date, both returns versions kept (picking the current one stays in `search_policies`, D-103)
+  ([D-125](DECISIONS.md)); one prompt `delay-apology(customer)`.
+- **Two transports:** stdio (`python -m desk.mcp_server`) and stateless Streamable HTTP (`--http`, 127.0.0.1:8000/mcp,
+  no session handshake, plain JSON replies).
+- **HTTP auth with scopes:** bearer tokens `MCP_READ_TOKEN` / `MCP_WRITE_TOKEN` from `.env`; a guard in front of MCP
+  returns 401 for a missing/unknown token and 403 when a read token calls a write tool (`draft_email`)
+  ([D-121](DECISIONS.md)).
+- **The agent is an MCP client:** `desk/mcp_client.py` (`Toolbox`) reads `mcp_servers.json`, starts or connects each
+  server, discovers tools and routes each call to its owner; tokens are referenced by env-var name only
+  ([D-122](DECISIONS.md)). `agent.py` imports no tool.
+- **Third-party server:** `mcp-server-fetch`, added with one JSON entry, no code ([D-123](DECISIONS.md)).
+- **Off-the-shelf client:** Claude Code via project `.mcp.json` (stdio through `wsl`). MCP Inspector skipped: needs
+  Node.js, not installed ([D-124](DECISIONS.md)); not needed for Done when.
+
+### Done when
+- [x] The agent contains zero hard-coded business tools: `agent.py` imports only `Toolbox`; 10 tools discovered from
+      2 servers. Same answers as Ch 7 (MS-10258 credit ₹119; `fetch` used on its first run).
+- [x] The same server works from the agent and from an off-the-shelf client: Claude Code called `delay_credits` on
+      `meridian-ops` for MS-10422 → ₹2,500 (cap), the same result the agent gets.
+- [x] Unauthenticated HTTP request rejected, read token cannot call a write tool: `scripts/mcp_auth_check.py` 5/5
+      (no token 401, wrong token 401, read→get_orders 200, read→draft_email 403, write→draft_email 200).
+      Seen on the way: a server still running the pre-auth code answered 200 to everything, including a read-only
+      draft; a running process keeps old code until restarted.
+
+Evidence scripts: `scripts/mcp_smoke.py` (tools, resources, prompt over stdio or HTTP), `scripts/mcp_auth_check.py`.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| Five servers (46 tools), measure tokens before the user types | ~8,500 tokens (30,830 chars of schemas ÷ 4), refused by Groq's 8k/min limit | "hi": **1,463 → 4,539** input tokens; answered. 36 extra tools = +3,076 tokens, **~85 per tool**, paid on every step | Every tool's name, description and schema is sent on every call, needed or not. My estimate was ~2× too high: the provider renders tool schemas compactly. Measure, don't estimate |
+| 30-step task, then ask for the original instruction | Raw results pile up; instruction forgotten | Input per step **1,698 → 5,029**; **100,746 tokens, 631 s** in total (mostly 429 waits). Step 1 ignored "never several in one call" and checked all 30 at once, then redid them singly and stopped after 23 (6 never checked singly). Instruction quoted word for word; out-of-stock answer correct (MS-BRG-0124) | The whole history is resent every step, so cost grows with every step. Our results are small (~100 chars), so the history stayed ~5k tokens and the instruction was not buried; with Ch 7-size results it would be. Rules in the prompt drift over a long run |
+| Restart, ask what the customer said yesterday | Not known | Run 1 ("note this: Apex wants Pune") stored nothing: no tool can save a note; it wrote an email in chat and promised to "coordinate with logistics". Run 2: "no notes or messages recorded"; Pune never mentioned; it did not say it has no memory of past runs | Each `desk ask` starts with an empty history; nothing persists between runs except the database, which the agent cannot write to (→ Ch 9: memory) |
+
+Evidence: [evidence/ch08/](evidence/ch08/) (`bi1_bi2_output.txt`, `bi3_output.txt`, traces).
+
+### Numbers
+- Groq total after Ch 8: 402 calls, 598,296 tokens in, 131,520 out, $0. The 30-step run alone used 100,746 input tokens.

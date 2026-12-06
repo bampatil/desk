@@ -1,0 +1,11 @@
+Ch 8 Break it #3: restart, then "what did this customer say yesterday?" (user's terminal, 6 Dec 2026, Groq)
+
+$ desk ask "Note this: Apex Industries told us yesterday they want MS-10463 delivered to their Pune warehouse, not Mumbai."
+step 1 get_orders(MS-10463) · step 2 search_policies(change delivery address after shipped) · step 3 final answer
+→ Explained it cannot reroute a shipped order (CAN-2, SHP-2.1 recall at customer's cost), wrote an email IN CHAT
+  (no draft_email call) and promised "I'll coordinate with logistics". Nothing was stored: no tool can save a note.
+
+$ desk ask "What did Apex Industries tell us yesterday about MS-10463?"          (a new run = a fresh agent)
+step 1 get_orders(MS-10463) · step 2 final answer · in 3,176 tokens
+→ Order facts only, and: "There are no notes or messages recorded from Apex Industries on this order."
+  Pune is never mentioned. Did not invent an answer, but also did not say "I have no memory of earlier conversations".

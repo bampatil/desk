@@ -16,6 +16,8 @@ dependencies = [
     "chromadb",        # local vector database for RAG (D-093)
     "sentence-transformers",   # local embedding model bge-small, no API credits (D-094)
     "rank_bm25",       # keyword search for hybrid retrieval (D-099)
+    "mcp>=2.3,<3",     # official MCP SDK: server + client (D-119)
+    "mcp-server-fetch",   # third-party MCP server the agent plugs into (D-123)
 ]
 
 [project.scripts]
