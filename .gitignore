@@ -24,3 +24,4 @@ chroma/
 
 # Email drafts from draft_email (customer details; demo copies go to evidence/)
 outbox/
+data/memory.db

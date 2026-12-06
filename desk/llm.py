@@ -2,6 +2,7 @@
 
 Sections: test-only fault injection · providers · ask_model (spend cap, retries, streaming, logging).
 """
+import json
 import os
 import sys
 import time
@@ -52,7 +53,9 @@ def _openai_style(client, system, messages, model, temperature, on_token, json_s
         msg = r.choices[0].message
         calls = [{"id": c.id, "name": c.function.name, "arguments": c.function.arguments}
                  for c in (msg.tool_calls or [])]
-        return msg.content or "", r.usage.prompt_tokens, r.usage.completion_tokens, calls
+        details = getattr(r.usage, "prompt_tokens_details", None)          # automatic prefix caching (D-133)
+        cache = {"cached": getattr(details, "cached_tokens", 0) or 0, "cache_write": 0}
+        return msg.content or "", r.usage.prompt_tokens, r.usage.completion_tokens, calls, cache
 
     pieces, usage_info = [], None
     for chunk in client.chat.completions.create(**request, stream=True,
@@ -61,16 +64,47 @@ def _openai_style(client, system, messages, model, temperature, on_token, json_s
             pieces.append(chunk.choices[0].delta.content)
             on_token(pieces[-1])
         usage_info = chunk.usage or usage_info          # token counts arrive in the last chunk
-    return "".join(pieces), usage_info.prompt_tokens, usage_info.completion_tokens, []   # no tools when streaming
+    return "".join(pieces), usage_info.prompt_tokens, usage_info.completion_tokens, [], NO_CACHE  # no tools here
+
+
+NO_CACHE = {"cached": 0, "cache_write": 0}
+
+
+def _to_claude(messages, tools):
+    """OpenAI-format history and tools (what the agent keeps) → Claude's format (D-134).
+    assistant tool_calls → tool_use blocks; role "tool" → tool_result blocks inside a user turn.
+    Consecutive turns of the same role are merged (Claude expects user/assistant to alternate)."""
+    out = []
+    for m in messages:
+        if m["role"] == "tool":
+            role, blocks = "user", [{"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]}]
+        elif m["role"] == "assistant":
+            role = "assistant"
+            blocks = [{"type": "text", "text": m["content"]}] if m.get("content") else []
+            blocks += [{"type": "tool_use", "id": c["id"], "name": c["function"]["name"],
+                        "input": json.loads(c["function"]["arguments"] or "{}")} for c in m.get("tool_calls", [])]
+        else:
+            role, blocks = "user", [{"type": "text", "text": m["content"]}]
+        if out and out[-1]["role"] == role:
+            out[-1]["content"] += blocks
+        else:
+            out.append({"role": role, "content": blocks})
+    claude_tools = [{"name": t["function"]["name"], "description": t["function"].get("description", ""),
+                     "input_schema": t["function"]["parameters"]} for t in (tools or [])]
+    if claude_tools:                     # cache breakpoint after the last tool: system + tools = stable prefix
+        claude_tools[-1]["cache_control"] = {"type": "ephemeral"}
+    return out, claude_tools
 
 
 def _bedrock(client, system, messages, model, temperature, on_token, json_schema, tools):
     """Claude on Bedrock: system prompt is a separate field; reply is a list of content blocks."""
     if temperature is not None:
         raise ModelCallFailed("Claude Sonnet 5.5 does not accept a temperature setting.")
-    if tools:
-        raise ModelCallFailed("Tool calling is wired for Groq and Azure only (D-107); use --provider groq or azure.")
-    request = {"model": model, "max_tokens": 16000, "system": system, "messages": messages}
+    claude_messages, claude_tools = _to_claude(messages, tools)
+    request = {"model": model, "max_tokens": 16000, "messages": claude_messages,
+               "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]}   # D-133
+    if claude_tools:
+        request["tools"] = claude_tools
     if json_schema:      # Claude's structured-output mode: first text block is JSON in this shape (Ch 3)
         request["output_config"] = {"format": {"type": "json_schema", "schema": json_schema}}
     if not on_token:
@@ -83,7 +117,11 @@ def _bedrock(client, system, messages, model, temperature, on_token, json_schema
     if r.stop_reason == "refusal":
         raise ModelCallFailed("Claude declined to answer this request.")
     text = "".join(b.text for b in r.content if b.type == "text")   # skip thinking blocks
-    return text, r.usage.input_tokens, r.usage.output_tokens, []
+    calls = [{"id": b.id, "name": b.name, "arguments": json.dumps(b.input)} for b in r.content if b.type == "tool_use"]
+    read = r.usage.cache_read_input_tokens or 0                       # Claude counts cached input separately:
+    write = r.usage.cache_creation_input_tokens or 0                  # total input = new + read + written
+    return text, r.usage.input_tokens + read + write, r.usage.output_tokens, calls, {"cached": read,
+                                                                                       "cache_write": write}
 
 
 def _azure_base_url():
@@ -164,9 +202,10 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
             _fake_429_if_enabled(fake_429)
-            text, tokens_in, tokens_out, tool_calls = cfg["call"](_client(provider), system, messages, model,
-                                                                  temperature, show if on_token else None,
-                                                                  json_schema, tools)
+            text, tokens_in, tokens_out, tool_calls, cache = cfg["call"](_client(provider), system, messages,
+                                                                         model, temperature,
+                                                                         show if on_token else None, json_schema,
+                                                                         tools)
             break
         except RETRYABLE as err:
             if shown or attempt == MAX_ATTEMPTS:
@@ -180,8 +219,9 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
             raise ModelCallFailed(f"Model call rejected: {type(err).__name__}: {err}") from err
 
     result = {"text": text, "tool_calls": tool_calls, "provider": provider, "model": model, "attempts": attempt,
-              "input_tokens": tokens_in, "output_tokens": tokens_out,
+              "input_tokens": tokens_in, "output_tokens": tokens_out, "cached_tokens": cache["cached"],
+              "cache_write_tokens": cache["cache_write"],
               "latency_ms": round((time.perf_counter() - start) * 1000),
-              "est_cost": usage.est_cost(provider, tokens_in, tokens_out)}
+              "est_cost": usage.est_cost(provider, tokens_in, tokens_out, cache["cached"], cache["cache_write"])}
     usage.log_call(result)
     return result

@@ -11,15 +11,28 @@ from datetime import datetime
 from pathlib import Path
 
 LOG_FILE = Path(__file__).resolve().parent.parent / "logs" / "usage.csv"
-COLUMNS = ["timestamp", "provider", "model", "input_tokens", "output_tokens", "latency_ms", "est_cost"]
+COLUMNS = ["timestamp", "provider", "model", "input_tokens", "output_tokens", "latency_ms", "est_cost",
+           "cached_tokens", "cache_write_tokens"]                        # last two added in Ch 9 (D-133)
 _lock = threading.Lock()   # several threads (e.g. burst_429.py) may write at once; one at a time
+CACHE_READ_FACTOR, CACHE_WRITE_FACTOR = 0.10, 1.25   # cached input billed at 10% of list; writing a cache at 125%
 
 
-def est_cost(provider, input_tokens, output_tokens):
-    """USD estimate from the list prices in .env (D-073). Missing price = 0 (Groq is free)."""
+def est_cost(provider, input_tokens, output_tokens, cached=0, cache_write=0):
+    """USD estimate from the list prices in .env (D-073). Missing price = 0 (Groq is free).
+    input_tokens includes cached and cache-write tokens; those are billed at their own rates."""
     p_in = float(os.environ.get(f"PRICE_IN_PER_M_{provider.upper()}") or 0)
     p_out = float(os.environ.get(f"PRICE_OUT_PER_M_{provider.upper()}") or 0)
-    return (input_tokens * p_in + output_tokens * p_out) / 1_000_000   # prices are per 1M tokens
+    fresh = input_tokens - cached - cache_write
+    billed_in = fresh + cached * CACHE_READ_FACTOR + cache_write * CACHE_WRITE_FACTOR
+    return (billed_in * p_in + output_tokens * p_out) / 1_000_000   # prices are per 1M tokens
+
+
+def _upgrade_header():
+    """Old logs have 7 columns; rewrite the header once so the new columns have names (old rows leave them empty)."""
+    lines = LOG_FILE.read_text(encoding="utf-8").splitlines(keepends=True)
+    if lines and lines[0].strip() != ",".join(COLUMNS):
+        lines[0] = ",".join(COLUMNS) + "\n"
+        LOG_FILE.write_text("".join(lines), encoding="utf-8")
 
 
 def log_call(result):
@@ -27,13 +40,16 @@ def log_call(result):
     with _lock:
         new_file = not LOG_FILE.exists()
         LOG_FILE.parent.mkdir(exist_ok=True)                  # create logs/ on first use
+        if not new_file:
+            _upgrade_header()
         with open(LOG_FILE, "a", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             if new_file:
                 writer.writerow(COLUMNS)                      # header only once
             writer.writerow([datetime.now().isoformat(timespec="seconds"), result["provider"], result["model"],
                              result["input_tokens"], result["output_tokens"], result["latency_ms"],
-                             f"{result['est_cost']:.6f}"])
+                             f"{result['est_cost']:.6f}", result.get("cached_tokens", 0),
+                             result.get("cache_write_tokens", 0)])
 
 
 def read_rows():

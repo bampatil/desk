@@ -7,11 +7,13 @@ Sections: limits · the loop · stopping with a progress report · trace.
 """
 import json
 import os
+import re
 import time
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from desk import context
 from desk.llm import ModelCallFailed
 from desk.prompts import AGENT
 from desk.mcp_client import Toolbox
@@ -67,11 +69,21 @@ def run(task, on_step=print, plan=False, **model_opts):
 
 
 def _run(task, box, on_step, plan, model_opts):
-    schemas = [*box.schemas, PLAN_SCHEMA] if plan else box.schemas
+    shelf = context.ToolShelf(box.schemas)                           # D-130: business tools loaded on demand
+    extra = [*(context.SCHEMAS if context.ON else []), *([PLAN_SCHEMA] if plan else [])]
+
+    def current_schemas():                                           # what the model is offered THIS step
+        return [*(shelf.schemas() if context.TOOLS_ON_DEMAND else box.schemas), *extra]
+
+    schemas = current_schemas()
+    pad = context.Scratchpad()
+    own_tools = {"read_result": context.read_result, "write_notes": pad.write, "read_notes": pad.read,
+                 "search_tools": shelf.search}                       # the agent's own context tools (Ch 9)
     start = time.perf_counter()
     history = [{"role": "user", "content": task}]
     seen = {}                                   # call key → result, for the repeat detector
     totals = {"in": 0, "out": 0}
+    last_in = 0                                 # input tokens of the previous step (compaction trigger)
     trace_file = TRACE_DIR / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     TRACE_DIR.mkdir(parents=True, exist_ok=True)
     _trace(trace_file, {"task": task})
@@ -89,16 +101,39 @@ def _run(task, box, on_step, plan, model_opts):
         if stopped_by:
             break
 
+        if context.ON and last_in > context.COMPACT_AT_TOKENS:          # ⭐ D-129: summarise the old middle
+            done = context.compact(history, pad.read()["notes"], model_opts)
+            if done:
+                history, c_in, c_out = done
+                totals["in"] += c_in
+                totals["out"] += c_out
+                on_step(f"         compacted: older steps → 1 summary ({c_in:,} tok to write it); task kept as is")
+                _trace(trace_file, {"step": step, "compacted": history[1]["content"]})
+
         step += 1
-        r = _call(history, schemas, model_opts, on_step)               # the whole history, every time
+        schemas = current_schemas()                                    # ⭐ grows only as tools are searched for
+        try:
+            r = _call(history, schemas, model_opts, on_step)           # the whole history, every time
+        except ModelCallFailed as err:
+            # Groq checks calls against the tools sent: calling a tool never searched for → 400. Load it, retry once.
+            unloaded = re.search(r"attempted to call tool '([\w-]+)'", str(err))
+            if not (unloaded and context.TOOLS_ON_DEMAND and shelf.load_if_known(unloaded.group(1))):
+                raise
+            on_step(f"         model called {unloaded.group(1)} without loading it: loaded it, retrying")
+            schemas = current_schemas()
+            r = _call(history, schemas, model_opts, on_step)
         if r is None:                                                  # the provider kept refusing: stop, keep work
             stopped_by = "rate limit (provider refused after a 60 s pause)"
             break
         totals["in"] += r["input_tokens"]
         totals["out"] += r["output_tokens"]
+        last_in = r["input_tokens"]
+        parts = context.meter(AGENT, schemas, history, r["input_tokens"])          # ⭐ D-127: where tokens go
+        budget = f"[sys {parts['system']:,} · tools {parts['tools']:,} · hist {parts['history']:,} · " \
+                 f"results {parts['results']:,}]"
         if not r["tool_calls"]:                                  # no tool asked for = the model says it is done
-            _trace(trace_file, {"step": step, "final": r["text"], "in": r["input_tokens"]})
-            on_step(f"step {step:>2} · final answer · in {r['input_tokens']:,} tok")
+            _trace(trace_file, {"step": step, "final": r["text"], "in": r["input_tokens"], "parts": parts})
+            on_step(f"step {step:>2} · final answer · in {r['input_tokens']:,} tok {budget}")
             answer, stopped_by = r["text"], "done"
             break
 
@@ -119,17 +154,23 @@ def _run(task, box, on_step, plan, model_opts):
             elif call["name"] == "write_plan" and plan:
                 result = _write_plan(call["arguments"])                       # handled here, not a data tool
                 seen[key] = {"result": result}
+            elif call["name"] in own_tools and context.ON:
+                result = own_tools[call["name"]](call["arguments"])           # the agent's own context tools
+                if call["name"] not in ("read_notes", "search_tools"):        # re-reading these is fine
+                    seen[key] = {"result": result}
             else:
                 result = box.call(call["name"], call["arguments"])          # ⭐ over MCP to whichever server
                 seen[key] = {"result": result}
             history.append({"role": "tool", "tool_call_id": call["id"],
-                            "content": json.dumps(result, ensure_ascii=False, default=str)})
+                            "content": context.shrink(result, call["name"])})  # ⭐ D-128: big → file + preview
             size = len(history[-1]["content"])
             flag = " ERROR" if "error" in result else (" REPEAT" if "warning" in result else "")
+            flag += " →FILE" if '"handle"' in history[-1]["content"] and "preview" in history[-1]["content"] else ""
             on_step(f"step {step:>2} · {call['name']}({_short(call['arguments'])}) → {size:,} chars{flag}"
-                    f" · in {r['input_tokens']:,} tok")
+                    f" · in {r['input_tokens']:,} tok {budget}")
             _trace(trace_file, {"step": step, "tool": call["name"], "arguments": call["arguments"],
-                                "result": result, "in": r["input_tokens"], "out": r["output_tokens"]})
+                                "result": result, "in": r["input_tokens"], "out": r["output_tokens"],
+                                "parts": parts})
 
     if stopped_by != "done":
         answer = _progress_report(history, stopped_by, schemas, model_opts)

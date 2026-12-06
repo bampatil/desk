@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 9: Context engineering and memory. (Update this line when we move on.)
+Challenge 10: Build the harness. (Update this line when we move on.)

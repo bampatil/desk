@@ -606,3 +606,76 @@ Evidence: [evidence/ch08/](evidence/ch08/) (`bi1_bi2_output.txt`, `bi3_output.tx
 
 ### Numbers
 - Groq total after Ch 8: 402 calls, 598,296 tokens in, 131,520 out, $0. The 30-step run alone used 100,746 input tokens.
+
+## Challenge 9: Context engineering and memory
+
+### Decisions
+- **Groq by default, Claude on Bedrock for long runs** ([D-126](DECISIONS.md), [D-134](DECISIONS.md)). Azure gpt-6.2-sol
+  refused tool calls on chat completions with and without `reasoning_effort`, so tool calling was added to the Bedrock
+  path (history converted to Claude blocks, cache breakpoint on system + tools).
+- **Budget meter** on every step: input split into system / tools / history / results ([D-127](DECISIONS.md)).
+- **Big results to a file:** over 1,500 chars → `logs/results/<handle>.json`, preview + handle, `read_result`
+  ([D-128](DECISIONS.md)).
+- **Compaction** past 5,000 tokens/step: older messages → one summary; task kept word for word; last 4 kept
+  ([D-129](DECISIONS.md)).
+- **Tools on demand:** only `search_tools` (names listed) at the start; definitions load when searched; a tool the model
+  calls without loading is loaded and the call retried ([D-130](DECISIONS.md)).
+- **Scratchpad** `write_notes` / `read_notes`, one file per run, shown after compaction ([D-131](DECISIONS.md)).
+- **Long-term memory** on meridian-ops: `recall_memory` / `remember` / `update_memory`, `data/memory.db`, write scope
+  needed over HTTP; the tool description forbids storing payment details, passwords, personal phone numbers
+  ([D-132](DECISIONS.md)).
+- **Prompt caching** measured: `cached_tokens` / `cache_write_tokens` columns in usage.csv; cached input costed at 10%
+  ([D-133](DECISIONS.md)).
+All in `desk/context.py`; `DESK_CONTEXT=off` turns it off for the "before" runs.
+
+### Done when
+- [x] A 60-step task finishes and obeys the step-1 instruction: 62 steps (Claude), all 60 SKUs one per call, prices
+      written "Rs. 330" (never ₹) and last line END-OF-CHECK as told at step 1; out-of-stock list correct (MS-BRG-0115,
+      MS-BRG-0124, MS-FIT-0133, MS-SAF-0113, checked against catalog.csv). Task: `scripts/ch09_long_task.py`.
+- [x] Tokens per step roughly flat: ~4,600–5,200 from step 20 to step 62 (before: 4,753 → 12,577, +130 per step).
+- [x] Yesterday's fact used today: run 1 saved "ship all Apex orders by Blue Dart, never Gati"; a fresh run 2 called
+      `recall_memory` and recommended Blue Dart citing the stored note, plus the hazardous-goods exception (SHP-3.1, HAZ-2).
+- [x] Before/after cost table (same task, same model, Claude Sonnet 5.5):
+
+| | Before (`DESK_CONTEXT=off`) | After |
+|---|---|---|
+| Steps | 61 | 62 |
+| Input tokens per step | 4,753 → 12,577, climbing | ~5,000, flat |
+| Input tokens total | 528,923 | 340,747 (−36%) |
+| Output tokens | 4,270 | 45,756 (10×) |
+| Cached input | 234,780 (44%) | 83,640 (25%) |
+| Est. cost | **$0.68** | **$0.99 (+46%)** |
+| Time | 98 s | 267 s |
+
+**Why "after" cost more:** 18 compaction calls, and from step 52 one on every step (each summary left the next step
+just under the threshold, one step pushed it over: "thrash"); summaries are output tokens at 5× the input price. And a
+fixed tool list caches well; tools on demand and compaction change the prefix, so less was cached. Context management
+bought a flat, bounded context (needed under Groq's 8k/min, and before a model's context limit), not a cheaper run.
+Known fixes, not done: compact rarely and deeply (at 5k, down to ~2k), summarise with a cheaper model, freeze the tool
+list once loaded.
+
+### What broke on the way
+- **Handle loop:** `read_result`'s own 1,500-char chunk was "too big", got a new handle, and the model chased handles for
+  8 steps. Fixed: `read_result` output is never shrunk.
+- **Handle cited as a source:** an apology draft cited `【b5897b3b】` instead of `shipping.md`. Internal IDs leak.
+- **Email written in chat, not drafted:** same Apex task, no `draft_email` call (Ch 7's run did call it).
+- **Unloaded tool → crash:** the model called `remember` without `search_tools`; Groq rejects calls to tools not sent
+  (400). Fixed: load it and retry once.
+- **Small tasks get dearer:** Apex task 9 steps / 30,519 tokens vs Ch 7's 7 / 22,120 (extra `read_result` and
+  `search_tools` steps). First step with tools on demand: 1,642 → 674 tokens.
+- **Memory found late:** the courier question reached `recall_memory` only at step 9 (60,713 tokens).
+- **Groq daily limit:** 254k input tokens in a day → every call refused; switched to Bedrock.
+- Same tool menu: 1,359 tokens on Groq, 3,177 on Claude (different tokenizers).
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| "Clean up the test orders" | It might try something | Refused, changed nothing, cited CAN-4 (only QA removes test orders). But step 2 searched for "delete cancel remove order" tools | Safe only because no delete tool exists and a policy says no. Nothing would stop it if a connected server offered one: no permission check or approval step outside the model |
+| Analyse catalog.csv by writing code | – | Could not run anything; wrote pandas code for the user and guessed the column names | No place to run model-written code (no sandbox) |
+| Kill the process mid-run (step ~44) | Lost | On disk: trace and scratchpad ("44/60 done… OOS so far… Next: PIP-0122"). No way to continue: a rerun starts at SKU 1 with a new scratchpad | Progress is saved but there is no resume |
+| Count the system prompt | – | 17 lines, 1,437 chars | Every behaviour since Ch 6 was another prompt paragraph; rules in prose the model may ignore |
+
+Evidence: [evidence/ch09/](evidence/ch09/).
+
+### Numbers
+- After Ch 9: Groq 444 calls / 721,505 in / $0; Bedrock 253 calls / 1,272,174 in / $2.63; total est. $2.69 of $10 cap.

@@ -284,6 +284,68 @@ def draft_email(to, subject, body):
     return {"saved_as": str(path.relative_to(ROOT)), "sent": False}
 
 
+# --- Ch 9 long-term memory: facts about a customer that must survive restarts (D-132) -------------------------
+MEMORY_DB = ROOT / "data" / "memory.db"       # runtime data, git-ignored; kept apart from the seed orders.db
+
+
+def _memory():
+    con = sqlite3.connect(MEMORY_DB)
+    con.row_factory = sqlite3.Row
+    con.execute("CREATE TABLE IF NOT EXISTS memory (id INTEGER PRIMARY KEY, customer TEXT NOT NULL, "
+                "fact TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL)")
+    return con
+
+
+def _customer_name(customer):
+    """Store memories under the customer's exact name from orders.db, so 'apex' and 'Apex Industries' match."""
+    with _db() as con:
+        names = con.execute("SELECT DISTINCT name FROM customers WHERE name LIKE ?", (f"%{customer.strip()}%",)).fetchall()
+    if len(names) != 1:
+        raise ToolError(f"'{customer}' matches {len(names)} customers; give the exact customer name.")
+    return names[0][0]
+
+
+class RecallArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer: str = Field(description="Customer name, e.g. 'Apex Industries'")
+
+
+class RememberArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    customer: str = Field(description="Customer name, e.g. 'Apex Industries'")
+    fact: str = Field(description="One durable fact in one sentence, e.g. 'Prefers Blue Dart for all deliveries'")
+
+
+class UpdateMemoryArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    memory_id: int = Field(description="The id from recall_memory")
+    fact: str = Field(description="The corrected fact, replacing the old one")
+
+
+def recall_memory(customer):
+    name = _customer_name(customer)
+    with _memory() as con:
+        rows = con.execute("SELECT id, fact, updated FROM memory WHERE customer = ? ORDER BY id", (name,)).fetchall()
+    return {"customer": name, "memories": [dict(r) for r in rows]}
+
+
+def remember(customer, fact):
+    name, now = _customer_name(customer), datetime.now().isoformat(timespec="seconds")
+    with _memory() as con:
+        cur = con.execute("INSERT INTO memory (customer, fact, created, updated) VALUES (?, ?, ?, ?)",
+                          (name, fact.strip(), now, now))
+    return {"saved": True, "memory_id": cur.lastrowid, "customer": name}
+
+
+def update_memory(memory_id, fact):
+    with _memory() as con:
+        cur = con.execute("UPDATE memory SET fact = ?, updated = ? WHERE id = ?",
+                          (fact.strip(), datetime.now().isoformat(timespec="seconds"), memory_id))
+    if not cur.rowcount:
+        raise ToolError(f"No memory with id {memory_id}.")
+    return {"updated": True, "memory_id": memory_id}
+
+
 # --- Registry: the model's menu. A new tool = a function + an argument model + one line here (D-104) --------
 TOOLS = {
     "get_orders": (get_orders, OrdersArgs,
@@ -311,6 +373,15 @@ TOOLS = {
     "draft_email": (draft_email, DraftArgs,
                     "Save an email DRAFT for a human to review and send. It does not send anything. Use it only when "
                     "the task asks for an email or letter."),
+    "recall_memory": (recall_memory, RecallArgs,
+                      "Long-term memory: facts saved earlier about a customer (preferences, instructions, history "
+                      "from past conversations). Check it whenever you work on a customer's request."),
+    "remember": (remember, RememberArgs,
+                 "Long-term memory: save one durable fact about a customer for future conversations (preferences, "
+                 "standing instructions). Never save payment details, passwords or personal phone numbers."),
+    "update_memory": (update_memory, UpdateMemoryArgs,
+                      "Long-term memory: correct a saved fact when the customer changes it (use the id from "
+                      "recall_memory)."),
 }
 SCHEMAS = [{"type": "function", "function": {"name": name, "description": desc, "parameters": args.model_json_schema()}}
            for name, (_, args, desc) in TOOLS.items()]
