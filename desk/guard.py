@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 from functools import lru_cache
 
 from desk.tools import DB
@@ -22,6 +23,7 @@ PHONE = re.compile(r"(\+91[\s-]?)?\b[6-9]\d{9}\b|\+91[\s-]?\d[\d\s-]{8,}")
 GSTIN = re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b")
 ACCOUNT = re.compile(r"\baccount\s*(no\.?|number|#)?\s*\d{3,}", re.I)
 MONEY_WORDS = re.compile(r"(discount|refund|approved by|always give|waive)", re.I)
+SCOPE = threading.local()      # Ch 15: the calling tenant's customer for this request thread (None = staff)
 ALLOWED_URLS = ("https://www.gst.gov.in", "https://www.bluedart.com")          # fetch egress allowlist
 
 
@@ -33,6 +35,11 @@ def _customers():
 
 def check_call(name, args):
     """Deny reasons, checked in code before ANY tool runs. The model's opinion does not matter here."""
+    scope = getattr(SCOPE, "customer", None)
+    if scope:                                          # tenant isolation in code, not in the prompt (D-150)
+        reason = _outside_scope(scope, args)
+        if reason:
+            return reason
     if not ON:
         return None
     text = json.dumps(args, ensure_ascii=False)
@@ -53,6 +60,27 @@ def check_call(name, args):
         return "egress: URL not on the allowlist"
     if INJECTION.search(text):
         return "the arguments contain instruction-like text"
+    return None
+
+
+def _outside_scope(customer, args):
+    """Deny if an order ID or customer name in the arguments belongs to someone else."""
+    from desk.tools import ToolError, _customer_name, get_order
+    ids = args.get("order_ids") or ([args["order_id"]] if args.get("order_id") else [])
+    for oid in ids:
+        try:
+            if get_order(oid)["customer"] != customer:
+                return f"tenant isolation: {oid} is not an order of {customer}"
+        except ToolError:
+            pass                                       # unknown order: the tool itself will say so
+    for key in ("customer", "to"):
+        name = args.get(key)
+        if name and key == "customer":
+            try:
+                if _customer_name(name) != customer:
+                    return f"tenant isolation: you can only act for {customer}"
+            except ToolError:
+                return f"tenant isolation: you can only act for {customer}"
     return None
 
 

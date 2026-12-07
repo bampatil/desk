@@ -22,12 +22,12 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse, StreamingResponse
+from starlette.responses import HTMLResponse, JSONResponse, StreamingResponse
 from starlette.routing import Route
 
 load_dotenv()
 os.environ.setdefault("DESK_NONINTERACTIVE", "1")   # never block a worker on input()
-from desk import agent, multiagent, tools, usage, workflow  # noqa: E402
+from desk import agent, guard, multiagent, tools, usage, workflow  # noqa: E402
 
 JOBS_DB = tools.ROOT / "data" / "jobs.db"
 POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("DESK_WORKERS", "2")))   # the "workers"
@@ -97,6 +97,10 @@ def resume_unfinished():
 
 
 # --- Endpoints ---------------------------------------------------------------------------------------------------
+async def ui(request):                                # simple demo screen; the key is typed in the page
+    return HTMLResponse((tools.ROOT / "desk" / "ui.html").read_text(encoding="utf-8"))
+
+
 async def health(request):
     return JSONResponse({"ok": True})
 
@@ -112,6 +116,7 @@ async def chat(request):
     loop = asyncio.get_running_loop()
 
     def work():
+        guard.SCOPE.customer = who["customer"]        # ⭐ tools may only touch this customer (None = staff)
         try:
             run = agent.run(message, on_step=lambda s: loop.call_soon_threadsafe(queue.put_nowait, ("step", s)),
                             mode="ask-on-write")
@@ -119,6 +124,7 @@ async def chat(request):
             loop.call_soon_threadsafe(queue.put_nowait, ("answer", run["answer"]))
         except Exception as err:
             loop.call_soon_threadsafe(queue.put_nowait, ("error", f"{type(err).__name__}: {err}"))
+        guard.SCOPE.customer = None                   # worker threads are reused: never leak a tenant's scope
         loop.call_soon_threadsafe(queue.put_nowait, ("end", ""))
 
     POOL.submit(work)
@@ -206,7 +212,7 @@ async def _lifespan(app):
     yield
 
 
-app = Starlette(routes=[Route("/health", health), Route("/chat", chat, methods=["POST"]),
+app = Starlette(routes=[Route("/", ui), Route("/ui", ui), Route("/health", health), Route("/chat", chat, methods=["POST"]),
                         Route("/jobs", submit_job, methods=["POST"]), Route("/jobs/{job_id}", get_job),
                         Route("/approvals/{run_id}", approve, methods=["POST"]), Route("/memory", memory),
                         Route("/admin/costs", costs)],
