@@ -1,0 +1,106 @@
+{
+ "agent": "policy",
+ "batch": 6,
+ "orders": 50,
+ "status": "ok, over budget (2430 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10252",
+   "customer": "Brahmaputra Tea Machinery",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-03, shipped 2026-09-05 (2 days)"
+  },
+  {
+   "order_id": "MS-10253",
+   "customer": "Kaveri Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-04, shipped 2026-09-06 (2 days)"
+  },
+  {
+   "order_id": "MS-10257",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-05, shipped 2026-09-07 (2 days)"
+  },
+  {
+   "order_id": "MS-10258",
+   "customer": "Apex Industries",
+   "rule": "SHP-5.2",
+   "detail": "Promised 2026-09-08, delivered 2026-09-14 (6 days late); delay credit owed"
+  },
+  {
+   "order_id": "MS-10263",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-07, shipped 2026-09-09 (2 days)"
+  },
+  {
+   "order_id": "MS-10264",
+   "customer": "Hooghly Engineering Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-07, shipped 2026-09-09 (2 days)"
+  },
+  {
+   "order_id": "MS-10271",
+   "customer": "Mysore Precision Tools",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-11, shipped 2026-09-13 (2 days)"
+  },
+  {
+   "order_id": "MS-10278",
+   "customer": "Hooghly Engineering Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-14, shipped 2026-09-16 (2 days)"
+  },
+  {
+   "order_id": "MS-10280",
+   "customer": "Kalinga Steel Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-15, shipped 2026-09-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10286",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-16, shipped 2026-09-18 (2 days)"
+  },
+  {
+   "order_id": "MS-10287",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-17, shipped 2026-09-19 (2 days)"
+  },
+  {
+   "order_id": "MS-10291",
+   "customer": "Mysore Precision Tools",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-18, shipped 2026-09-20 (2 days)"
+  },
+  {
+   "order_id": "MS-10293",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-18, shipped 2026-09-20 (2 days)"
+  },
+  {
+   "order_id": "MS-10294",
+   "customer": "Konkan Cold Chain",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-19, shipped 2026-09-21 (2 days)"
+  },
+  {
+   "order_id": "MS-10299",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-20, shipped 2026-09-22 (2 days)"
+  },
+  {
+   "order_id": "MS-10300",
+   "customer": "Narmada Textiles Pvt Ltd",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-20, shipped 2026-09-22 (2 days)"
+  }
+ ],
+ "tokens_in": 6431,
+ "tokens_out": 2430
+}

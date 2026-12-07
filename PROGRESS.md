@@ -18,7 +18,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 9  | Context + memory              | done   | 6 Dec | ch09   | 60 steps flat ~5k/step (before 4.7k→12.6k) ; Blue Dart recalled ; input −36% but cost +46% (compaction) |
 | 10 | Harness                       | done   | 7 Dec | ch10   | gate stops cancel ; sandbox 6/6 ; kill+resume 62 steps ; skill 3 steps/7k tok vs 7/29k without ; refund 0/10 called |
 | 11 | Durable workflows             | done   | 7 Dec | ch11   | crash+resume → refund paid once ; 10/10 same step order ; edit amount ✓ ; 500-order agent audit: budget stop at 9 steps |
-| 12 | Multi-agent                   | future |      |        |                                               |
+| 12 | Multi-agent                   | done   | 7 Dec | ch12   | 10/10 mismatches (verified in code) ; policy 172/172 ; 85 s vs 74 s (single unfinished) ; cost 2.6× |
 | 13 | Evals + observability         | future |      |        |                                               |
 | 14 | Security + guardrails         | future |      |        |                                               |
 | 15 | Production capstone           | future |      |        |                                               |

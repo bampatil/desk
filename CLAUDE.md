@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 12: Multi-agent systems. (Update this line when we move on.)
+Challenge 13: Evals and observability. (Update this line when we move on.)

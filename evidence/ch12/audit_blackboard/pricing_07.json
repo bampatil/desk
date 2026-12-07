@@ -1,0 +1,26 @@
+{
+ "agent": "pricing",
+ "batch": 7,
+ "orders": 50,
+ "status": "ok",
+ "findings": [
+  {
+   "order_id": "MS-10345",
+   "sku": "MS-PIP-0109",
+   "qty": 34,
+   "charged": 1852.4,
+   "expected": 2105.0,
+   "issue": "Bulk discount applied although qty < 50; should be full catalog price"
+  },
+  {
+   "order_id": "MS-10349",
+   "sku": "MS-VLV-0203",
+   "qty": 107,
+   "charged": 1320.66,
+   "expected": 1148.4,
+   "issue": "qty >= 50 so 12% discount applies; charged above even the catalog price of 1305.00"
+  }
+ ],
+ "tokens_in": 7884,
+ "tokens_out": 723
+}

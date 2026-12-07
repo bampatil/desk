@@ -64,6 +64,7 @@ def build_parser():
     for name, text in [("wf-resume", "continue a workflow after a crash"), ("timeline", "print a run's history")]:
         sub.add_parser(name, help=text).add_argument("run_id")
     sub.add_parser("runs", help="list workflow runs")
+    au = sub.add_parser("audit", parents=[model_opts], help="Ch 12: multi-agent audit of all orders")
     return parser
 
 
@@ -130,6 +131,13 @@ def main():
                 return
         except (tools.ToolError, ModelCallFailed) as err:
             sys.exit(f"Error: {err}")
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif args.command == "audit":
+        from desk import multiagent
+        opts = {k: v for k, v in {"provider": args.provider, "model": args.model}.items() if v}
+        out = multiagent.run(opts)
+        print()
+        print(out.pop("summary"))
         print(json.dumps(out, indent=2, ensure_ascii=False))
     elif args.command == "usage":
         totals = usage.summary_by_provider()

@@ -1,0 +1,88 @@
+{
+ "agent": "policy",
+ "batch": 1,
+ "orders": 50,
+ "status": "ok, over budget (2053 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10001",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-02, shipped 2026-06-04 (2 days)"
+  },
+  {
+   "order_id": "MS-10004",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-04, shipped 2026-06-06 (2 days)"
+  },
+  {
+   "order_id": "MS-10007",
+   "customer": "Konkan Cold Chain",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-05, shipped 2026-06-07 (2 days)"
+  },
+  {
+   "order_id": "MS-10011",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-07, shipped 2026-06-09 (2 days)"
+  },
+  {
+   "order_id": "MS-10015",
+   "customer": "Malabar Marine Services",
+   "rule": "SHP-5.2",
+   "detail": "Delivered 2026-06-26 vs promised 2026-06-15 (11 days late); delay credit owed"
+  },
+  {
+   "order_id": "MS-10019",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-11, shipped 2026-06-13 (2 days)"
+  },
+  {
+   "order_id": "MS-10026",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-14, shipped 2026-06-16 (2 days)"
+  },
+  {
+   "order_id": "MS-10030",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-15, shipped 2026-06-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10031",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-15, shipped 2026-06-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10036",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-17, shipped 2026-06-19 (2 days)"
+  },
+  {
+   "order_id": "MS-10039",
+   "customer": "Godavari Irrigation Solutions",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-18, shipped 2026-06-20 (2 days)"
+  },
+  {
+   "order_id": "MS-10041",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-18, shipped 2026-06-20 (2 days)"
+  },
+  {
+   "order_id": "MS-10047",
+   "customer": "Mysore Precision Tools",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-20, shipped 2026-06-22 (2 days)"
+  }
+ ],
+ "tokens_in": 6402,
+ "tokens_out": 2053
+}

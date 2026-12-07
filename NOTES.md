@@ -761,3 +761,46 @@ Evidence: [evidence/ch10/](evidence/ch10/).
 | Same on Claude (Bedrock) | Quality drops from order 3 to 300 | 9 steps, 65,436 input tokens → **stopped by token budget**, 74 s. Found **10/10 planted pricing mismatches** (one SQL script in the sandbox), but **no policy checks done**, customers by ID not name, 6 of 10 labelled "other mismatch" | No per-order reasoning at all: it wrote SQL. The loop cannot hold 500 orders of policy checking; a big job needs splitting into batches with separate contexts → Ch 12 |
 
 Evidence: [evidence/ch11/](evidence/ch11/).
+
+## Challenge 12: Multi-agent systems
+
+### Decisions
+- See D-145. The orchestrator is code: 500 orders are split into 10 batches of 50, and each batch gets a pricing auditor
+  and a policy auditor. Each subagent has its own prompt, only its batch (a fresh context) and one call with one retry.
+  If both fail it reports "partial". 4 subagents run at once, with an output budget of 2,000 tokens each.
+- Reports go to files in `logs/audit/<run>/` (the blackboard), never as transcripts. The verifier re-checks every
+  pricing finding in **plain code**, independent of the model. The summariser sees only the confirmed findings.
+- Not built: A2A, handoff, subagents messaging each other (deadline).
+
+### Done when
+- [x] The audit completes: **10/10 planted pricing mismatches** found, and the verifier confirmed 10/10 with 0 false
+      findings. Policy checks, compared with plain code: SHP-5.2 late more than 5 days, 7/7 found, 0 wrong; SHP-1.2
+      dispatch more than 1 day, 165/165 found, 0 wrong.
+- [~] Wall-clock: **85 s multi-agent vs 74 s single-agent**. Not faster, but the single agent **stopped unfinished**
+      (token budget, no policy checks), so this compares a full audit with a partial one. At concurrency 4 the
+      runtime is set by 5 waves of ~17 s calls; concurrency 10 would be about 2 waves.
+- [x] Token cost, stated honestly:
+
+| | Single agent (Ch 11 Break it) | Multi-agent |
+|---|---|---|
+| Finished? | No (budget stop at step 9) | Yes |
+| Input tokens | 65,436 | 154,382 (2.4×) |
+| Output tokens | 3,756 | 35,123 (9.4×) |
+| Cost | ~$0.25 | $0.66 (~2.6×) |
+| Pricing mismatches | 10/10 (SQL) | 10/10 (LLM, verified in code) |
+| Policy checks | none | SHP-1.2, SHP-3.2, SHP-5.2, CAN-2.1 on all 500 |
+
+### What broke on the way
+- First run: all 20 subagents failed at once (Claude Sonnet 5.5 refuses `temperature`). The failure handling
+  worked: 20 × "partial", no crash. Fixed by not sending temperature.
+- 8 of 10 policy auditors went over the 2,000-token output budget (2,053 to 3,111), because each finding is written out.
+
+### Break it (answered from this run's reports)
+| Question | Answer |
+|---|---|
+| Which subagent missed planted errors, and why? | None missed. Every finding is in `policy_NN.json` / `pricing_NN.json`, so a miss would point to one batch file |
+| Where did the tokens go? | Input: 10 pricing auditors × ~7.5k (line tables) + 10 policy auditors × ~6.4k. Output: **policy auditors ~25k of 35k**, because 165 SHP-1.2 findings were written one by one |
+| Is the 165 a real finding? | The data has exactly 166 orders shipped 2 days after the order date. The rule is applied correctly, but this is systemic (the summariser said so), not 165 separate problems. One line of code would have found it |
+| Change one line of the orchestrator prompt | Not run (deadline) |
+
+Evidence: [evidence/ch12/](evidence/ch12/).

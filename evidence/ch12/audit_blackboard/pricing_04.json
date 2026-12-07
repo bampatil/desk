@@ -1,0 +1,18 @@
+{
+ "agent": "pricing",
+ "batch": 4,
+ "orders": 50,
+ "status": "ok",
+ "findings": [
+  {
+   "order_id": "MS-10191",
+   "sku": "MS-BRG-0114",
+   "qty": 19,
+   "charged": 240.0,
+   "expected": 300.0,
+   "issue": "Discount applied on a line with qty < 50; it should be charged at the full catalog price (undercharged by ₹60.00 per unit)"
+  }
+ ],
+ "tokens_in": 7131,
+ "tokens_out": 539
+}

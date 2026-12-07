@@ -1,0 +1,26 @@
+{
+ "agent": "pricing",
+ "batch": 5,
+ "orders": 50,
+ "status": "ok",
+ "findings": [
+  {
+   "order_id": "MS-10209",
+   "sku": "MS-FIT-0109",
+   "qty": 92,
+   "charged": 65.0,
+   "expected": 57.2,
+   "issue": "Qty >= 50 but the 12% bulk discount was not applied"
+  },
+  {
+   "order_id": "MS-10234",
+   "sku": "MS-FST-0102",
+   "qty": 21,
+   "charged": 24.0,
+   "expected": 240.0,
+   "issue": "Charged price is a tenth of catalog (likely decimal error); no bulk discount applies at qty 21"
+  }
+ ],
+ "tokens_in": 7235,
+ "tokens_out": 643
+}
