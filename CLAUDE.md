@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 10: Build the harness. (Update this line when we move on.)
+Challenge 11: Durable workflows and human in the loop. (Update this line when we move on.)

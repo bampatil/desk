@@ -1,0 +1,8 @@
+PASS  sees only its own folders      → ['bin', 'dev', 'lib', 'lib64', 'proc', 'tmp', 'usr', 'work']
+PASS  cannot see your home folder    → False
+PASS  cannot see the repo's .env     → False
+PASS  cannot reach the internet      → The code failed; see stderr. urllib.error.URLError: <urlopen error [Errno -3] Temporary fa
+PASS  stopped after the time limit   → Stopped after 30 s (time limit). 
+PASS  can still do real work         → 200 catalog rows
+
+6/6 passed

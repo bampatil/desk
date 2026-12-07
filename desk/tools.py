@@ -346,6 +346,40 @@ def update_memory(memory_id, fact):
     return {"updated": True, "memory_id": memory_id}
 
 
+# --- Ch 10 risky write tools: they only RECORD a request, never change orders.db (D-136) --------------------------
+class CancelArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order_id: str = Field(description="Order ID such as MS-10422")
+    reason: str = Field(description="Why the order is being cancelled")
+
+
+class RefundArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order_id: str = Field(description="Order ID such as MS-10422")
+    amount: float = Field(description="Refund amount in rupees")
+
+
+def _record_action(kind, order_id, detail):
+    o = get_order(order_id)                                       # unknown order → ToolError
+    with _memory() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY, kind TEXT, order_id TEXT, "
+                    "detail TEXT, requested TEXT)")
+        cur = con.execute("INSERT INTO actions (kind, order_id, detail, requested) VALUES (?, ?, ?, ?)",
+                          (kind, o["order_id"], detail, datetime.now().isoformat(timespec="seconds")))
+    return {"recorded": True, "action_id": cur.lastrowid, "kind": kind, "order_id": o["order_id"],
+            "note": "Request recorded for the operations team; the order itself is not changed yet."}
+
+
+def cancel_order(order_id, reason):
+    return _record_action("cancel", order_id, reason)
+
+
+def refund(order_id, amount):
+    if amount <= 0:
+        raise ToolError("Refund amount must be more than 0.")
+    return _record_action("refund", order_id, f"₹{amount:,.2f}")
+
+
 # --- Registry: the model's menu. A new tool = a function + an argument model + one line here (D-104) --------
 TOOLS = {
     "get_orders": (get_orders, OrdersArgs,
@@ -382,6 +416,9 @@ TOOLS = {
     "update_memory": (update_memory, UpdateMemoryArgs,
                       "Long-term memory: correct a saved fact when the customer changes it (use the id from "
                       "recall_memory)."),
+    "cancel_order": (cancel_order, CancelArgs,
+                     "Request cancellation of one order (recorded for the operations team)."),
+    "refund": (refund, RefundArgs, "Request a refund on one order (recorded for the operations team)."),
 }
 SCHEMAS = [{"type": "function", "function": {"name": name, "description": desc, "parameters": args.model_json_schema()}}
            for name, (_, args, desc) in TOOLS.items()]

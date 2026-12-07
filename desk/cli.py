@@ -29,7 +29,10 @@ def build_parser():
                             help="randomness: 0 = most repeatable, 1 = more varied")
 
     ask = sub.add_parser("ask", parents=[model_opts], help="ask Desk one question")
-    ask.add_argument("question", help="the question, in quotes")
+    ask.add_argument("question", nargs="?", help="the question, in quotes (leave out with --resume)")
+    ask.add_argument("--mode", choices=["read-only", "ask-on-write", "auto"],
+                     help="permission mode (default: the one in permissions.json)")          # Ch 10 (D-135)
+    ask.add_argument("--resume", metavar="SESSION_ID", help="continue a killed run (id = logs/sessions/<id>.jsonl)")
     ask.add_argument("--fake-429", action="store_true",              # a switch: present = True
                      help="pretend the provider rate-limited us (to test retries)")
     ask.add_argument("--debug", action="store_true", help="also print the full trace (every tool result)")
@@ -56,16 +59,19 @@ def main():
     args = build_parser().parse_args()      # reads sys.argv
 
     if args.command == "ask":
+        if not args.question and not args.resume:
+            sys.exit("Give a question, or --resume SESSION_ID.")
         try:                                           # Ch 7: the agent loop (D-112); one line per step as it runs
-            run = agent.run(args.question, plan=args.plan, model=args.model, temperature=args.temperature,
-                            fake_429=args.fake_429, provider=args.provider)
+            run = agent.run(args.question, plan=args.plan, mode=args.mode, resume=args.resume, model=args.model,
+                            temperature=args.temperature, fake_429=args.fake_429, provider=args.provider)
         except ModelCallFailed as err:
             print(f"Error: {err}", file=sys.stderr)   # clear message, no traceback
             sys.exit(1)                                # non-zero exit code = "failed"
         print(f"\n{run['answer']}")
         # Usage footer for the whole run (Ch 1 Done when), and where the full trace is
         print(f"\n--- stopped by: {run['stopped_by']} · {run['steps']} steps · in {run['input_tokens']:,} tokens"
-              f" · out {run['output_tokens']:,} tokens · {run['seconds']} s · trace: {run['trace_file']}")
+              f" · out {run['output_tokens']:,} tokens · {run['seconds']} s · trace: {run['trace_file']}"
+              f" · session: {run['session']}")
         if args.debug:                                 # full trace: every tool result, untrimmed
             print(open(ROOT / run["trace_file"], encoding="utf-8").read())
     elif args.command == "ingest":
