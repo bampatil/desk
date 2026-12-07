@@ -14,7 +14,9 @@ echo "gate passed"
 [ "${1:-}" = "--dry-run" ] && { echo "dry run: would now run az containerapp up -n $APP -g $RG"; exit 0; }
 
 echo "== 2/2 build in Azure and deploy"
-set -a; source .env; set +a                         # values stay in this shell; nothing is echoed
+# Read .env with python-dotenv (handles Windows \r line endings, quotes, comments); values stay in this shell
+eval "$(python -c 'import shlex; from dotenv import dotenv_values
+for k, v in dotenv_values(".env").items(): print(f"export {k}={shlex.quote(v or chr(0)[:0])}")')"
 [ -n "${DESK_TENANTS:-}" ] || { echo "Set DESK_TENANTS in .env (real API keys per tenant) before deploying."; exit 1; }
 az containerapp up -n "$APP" -g "$RG" -l "$LOC" --source . --ingress external --target-port 8000
 az containerapp secret set -n "$APP" -g "$RG" --secrets \
