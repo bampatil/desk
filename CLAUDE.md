@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 14: Security and guardrails. (Update this line when we move on.)
+Challenge 15: Capstone, Desk in production. (Update this line when we move on.)

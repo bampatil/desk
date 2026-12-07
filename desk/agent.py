@@ -13,7 +13,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from desk import context, harness, sandbox
+from desk import context, guard, harness, sandbox
 from desk.llm import ModelCallFailed
 from desk.prompts import AGENT
 from desk.mcp_client import Toolbox
@@ -223,6 +223,7 @@ def _run(task, box, on_step, plan, mode, state, model_opts):
                 decision, why = gate.pre_tool(call["name"], args)          # ⭐ D-135: the permission gate
                 if decision == "allow":
                     result = box.call(call["name"], call["arguments"])      # ⭐ over MCP to whichever server
+                    result = guard.fence(result)                            # ⭐ D-147: tool output is data
                 else:
                     result = {"error": f"Permission denied for {call['name']}: {why}. Do not retry it; tell the "
                                        f"user what needs a human."}
@@ -290,7 +291,7 @@ def _progress_report(history, reason, schemas, model_opts):
 # --- Trace: one JSON line per event, full detail; the screen shows one short line per call (D-111) ----------
 def _trace(path, record):
     with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+        f.write(guard.redact(json.dumps(record, ensure_ascii=False, default=str)) + "\n")   # D-147: no PII
 
 
 def _short(arguments, width=70):

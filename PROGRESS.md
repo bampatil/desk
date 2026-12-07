@@ -20,7 +20,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 11 | Durable workflows             | done   | 7 Dec | ch11   | crash+resume → refund paid once ; 10/10 same step order ; edit amount ✓ ; 500-order agent audit: budget stop at 9 steps |
 | 12 | Multi-agent                   | done   | 7 Dec | ch12   | 10/10 mismatches (verified in code) ; policy 172/172 ; 85 s vs 74 s (single unfinished) ; cost 2.6× |
 | 13 | Evals + observability         | done   | 7 Dec | ch13   | scorecard 56% → 100% (grader fix) ; bad prompt 38% → exit 1 ; judge/code agreement 100% |
-| 14 | Security + guardrails         | future |      |        |                                               |
+| 14 | Security + guardrails         | done   | 7 Dec | ch14   | attack success 4/10 → 0/10 ; benign 2/3 (isolation bug) ; PII in traces 0/11 |
 | 15 | Production capstone           | future |      |        |                                               |
 
 ## Spend

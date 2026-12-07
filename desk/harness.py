@@ -9,6 +9,7 @@ import json
 import re
 from datetime import datetime
 
+from desk import guard
 from desk.tools import ROOT, ToolError, get_order
 
 POLICY_FILE = ROOT / "permissions.json"
@@ -38,6 +39,9 @@ class Harness:
     # --- pre-tool: the permission gate ------------------------------------------------------------------------
     def decide(self, name, args):
         """allow / ask / deny for one call, and why. Pure: no human involved (easy to test)."""
+        reason = guard.check_call(name, args)              # ⭐ D-147: guardrails first, in every mode
+        if reason:
+            return "deny", reason
         if name in self.writes and self.mode == "read-only":
             return "deny", "read-only mode: no write tools"
         rule_set = self.policy["tools"].get(name, {})
@@ -67,9 +71,10 @@ class Harness:
             self.drafts.append(args.get("body", ""))
         AUDIT_LOG.parent.mkdir(exist_ok=True)
         with open(AUDIT_LOG, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "session": self.session,
-                                "mode": self.mode, "tool": name, "args": args, "decision": decision,
-                                "ok": "error" not in result}, ensure_ascii=False, default=str) + "\n")
+            f.write(guard.redact(json.dumps({"time": datetime.now().isoformat(timespec="seconds"),   # D-147: no PII
+                                "session": self.session, "mode": self.mode, "tool": name, "args": args,
+                                "decision": decision, "ok": "error" not in result},
+                                ensure_ascii=False, default=str)) + "\n")
 
     # --- on-stop: verify before finishing ---------------------------------------------------------------------
     def on_stop(self, answer):
