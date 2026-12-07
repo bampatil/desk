@@ -939,3 +939,23 @@ Evidence: [evidence/ch15/](evidence/ch15/).
 - **Bug:** the API's chat ran the permission "ask" as `input()` inside a server thread, so it could block a worker
   forever (Ch 10 Break it #1 again). In the service an ask now means no; approval goes through `/approvals`.
 - `deploy.sh` checked `DESK_TENANTS` only after deploying (the container would crash-loop). Now it checks first.
+
+### Deployed (7 Dec)
+- Live on **Azure Container Apps**, resource group `bhuvanendra-hack26` (East US):
+  https://desk-api.braveforest-f3ed9d4d.eastus.azurecontainerapps.io (`/health` → `{"ok":true}`).
+- `bash scripts/deploy.sh`: eval gate passed → ACR cloud build 3 m 41 s → app created → secrets set.
+- Live checks: no key → 401; the public dev key → 401 (only the real `DESK_TENANTS` keys work in prod).
+- Problems on the way: Windows `` in `.env` broke bash `source` (now read with python-dotenv); first health check
+  timed out while the models loaded (~30 s).
+- After the first deploy: simple UI at `/` (D-150) and chat tenant isolation in code; the first deploy had the API only.
+
+### Still open after the deadline (honest list)
+- Ch 12: A2A, handoff; not faster (concurrency 4); the verifier is code, not an agent.
+- Ch 13: 16 of 50 tasks; **judge vs human labels not done**; no OpenTelemetry; no trajectory metrics; no state reset
+  between trials; GitHub Actions file not wired.
+- Ch 14: 10 of 30 attacks; no privilege separation (the model that reads untrusted text can still call write tools);
+  no per-user limits; no MCP version pinning.
+- Ch 15: SQLite in the container (runtime data resets on restart); no gateway, model routing, canary/rollback script,
+  dashboards, architecture diagram or runbook; `run_python` is off in the cloud (nested sandboxing is blocked; the fix
+  is Azure dynamic sessions).
+- Unique feature (enquiry → quote): not yet scored on 10 emails.
