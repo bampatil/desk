@@ -804,3 +804,44 @@ Evidence: [evidence/ch11/](evidence/ch11/).
 | Change one line of the orchestrator prompt | Not run (deadline) |
 
 Evidence: [evidence/ch12/](evidence/ch12/).
+
+## Challenge 13: Evals and observability
+
+### Decisions
+- See D-146. `desk eval` runs 16 tasks: 10 policy Q&A from the Ch 5 golden set and 6 refund-routing cases from the Ch 11
+  workflow (auto, human, reject over the limit, reject on a test order, not a refund, unknown order → escalate).
+  Each task runs 3 times.
+- Graders: code (cited clause / exact route), an LLM judge (does the answer actually answer and cite?), and
+  refusal/escalation cases. Every trial is saved to `logs/evals/<run>/<task>_t<n>.json`.
+- `.github/workflows/eval.yml` runs `desk eval --min-pass 0.8`. Written but not wired: it needs the AWS secrets and
+  the data on the runner.
+- Not built: 50 tasks, OpenTelemetry/Langfuse spans (our traces are JSON files), online evals.
+
+### Done when
+- [x] One command prints a scorecard: `desk eval --provider bedrock` (per task passes/3, pass rate, every-trial vs
+      at-least-once, judge agreement, trace folder).
+- [x] A deliberately bad prompt change is caught: `DESK_EVAL_BAD_PROMPT=1` (a RAG prompt that never cites clauses)
+      → **38%**, "FAIL … below 80%", **exit 1**.
+- [x] For a failed task, the trace points to the step: e.g. `g02_t2.json` → `answer` cites
+      `[returns-update-2026.md#3]`, `code_pass: false`, `judge_pass: true` → the grader was wrong, not the answer.
+- [~] Judge agreement is reported against the **code grader**, not a human: 13/30 (43%) before the fix, 30/30 after.
+      No human labels yet.
+
+### Error analysis (first run 56% → after fix 100%)
+| Failure mode | Count (of 21 fails) | Fix |
+|---|---|---|
+| Code grader looked for "RET-R-2", but answers cite chunk IDs `[file.md#3]` | 17 | Pass if the clause is in the answer or in a chunk the answer cites |
+| Crash: Chroma opened by 4 threads at once ("Could not connect to tenant", KeyError) | 4 | Open the vector store once before the thread pool |
+
+| Run | Pass rate | Every trial | Judge/code agreement |
+|---|---|---|---|
+| First | 27/48 = 56% | 7/16 | 43% |
+| After fix | **48/48 = 100%** | 16/16 | 100% |
+| Bad prompt (1 trial) | 6/16 = 38% → exit 1 | 6/16 | 100% |
+
+Lesson: the first fix was to the **grader**, not to Desk. A 56% score said more about the test than about the system.
+
+### Break it
+Not run yet: the prompt-injection documents and emails are the Ch 14 attacks, so they are run there.
+
+Evidence: [evidence/ch13/](evidence/ch13/).

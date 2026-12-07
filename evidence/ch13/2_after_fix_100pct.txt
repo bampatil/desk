@@ -1,0 +1,23 @@
+task  kind     passes  failed trace
+g01   qa         3/3  
+g02   qa         3/3  
+g03   qa         3/3  
+g04   qa         3/3  
+g05   qa         3/3  
+g06   qa         3/3  
+g07   qa         3/3  
+g08   qa         3/3  
+g09   qa         3/3  
+g10   qa         3/3  
+r01   route      3/3  
+r02   route      3/3  
+r03   route      3/3  
+r04   route      3/3  
+r05   route      3/3  
+r06   route      3/3  
+
+pass rate 48/48 = 100% · tasks passing every trial 16/16 · at least once 16/16
+judge vs code-grader agreement on Q&A: 30/30 = 100%
+traces: logs/evals/20261206-184105
+OK: pass rate at or above 80%
+EXIT=0

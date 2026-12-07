@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 13: Evals and observability. (Update this line when we move on.)
+Challenge 14: Security and guardrails. (Update this line when we move on.)

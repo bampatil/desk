@@ -65,6 +65,9 @@ def build_parser():
         sub.add_parser(name, help=text).add_argument("run_id")
     sub.add_parser("runs", help="list workflow runs")
     au = sub.add_parser("audit", parents=[model_opts], help="Ch 12: multi-agent audit of all orders")
+    ev13 = sub.add_parser("eval", parents=[model_opts], help="Ch 13: scorecard; exit 1 below --min-pass")
+    ev13.add_argument("--trials", type=int, default=3)
+    ev13.add_argument("--min-pass", type=float, default=0.8)
     return parser
 
 
@@ -132,6 +135,10 @@ def main():
         except (tools.ToolError, ModelCallFailed) as err:
             sys.exit(f"Error: {err}")
         print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif args.command == "eval":
+        from desk import evals
+        opts = {k: v for k, v in {"provider": args.provider, "model": args.model}.items() if v}
+        evals.run(args.trials, args.min_pass, opts)
     elif args.command == "audit":
         from desk import multiagent
         opts = {k: v for k, v in {"provider": args.provider, "model": args.model}.items() if v}

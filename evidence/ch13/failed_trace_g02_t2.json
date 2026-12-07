@@ -1,0 +1,27 @@
+{
+ "task": {
+  "id": "g02",
+  "type": "contradiction",
+  "question": "Can a customer return an opened valve that is not defective?",
+  "expected": [
+   "RET-R-2"
+  ]
+ },
+ "pass": false,
+ "code_pass": false,
+ "judge_pass": true,
+ "steps": {
+  "retrieved": [
+   "returns-update-2026.md#1",
+   "returns-update-2026.md#3",
+   "order-cancellation.md#2",
+   "catalog.csv#MS-VLV-0117",
+   "catalog.csv#MS-VLV-0119"
+  ],
+  "answer": "No. Under the Returns Policy (revised), effective 2026-07-01, opened items are not accepted for return unless the item is defective, in which case the Warranty Policy applies instead [returns-update-2026.md#3]. This applies to orders delivered on or after 1 July 2026 [returns-update-2026.md#1]. Only unopened items in original, sealed packaging are accepted for a full refund of the goods value [returns-update-2026.md#3].",
+  "judge": {
+   "pass": true,
+   "why": "The answer directly says no to returning an opened, non-defective valve and supports it with cited clauses from the Returns Policy (returns-update-2026.md#3 and #1), including the effective date and the unopened-only refund rule."
+  }
+ }
+}
