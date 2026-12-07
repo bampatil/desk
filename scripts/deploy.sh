@@ -14,9 +14,9 @@ echo "gate passed"
 [ "${1:-}" = "--dry-run" ] && { echo "dry run: would now run az containerapp up -n $APP -g $RG"; exit 0; }
 
 echo "== 2/2 build in Azure and deploy"
-az containerapp up -n "$APP" -g "$RG" -l "$LOC" --source . --ingress external --target-port 8000
 set -a; source .env; set +a                         # values stay in this shell; nothing is echoed
 [ -n "${DESK_TENANTS:-}" ] || { echo "Set DESK_TENANTS in .env (real API keys per tenant) before deploying."; exit 1; }
+az containerapp up -n "$APP" -g "$RG" -l "$LOC" --source . --ingress external --target-port 8000
 az containerapp secret set -n "$APP" -g "$RG" --secrets \
   tenants="$DESK_TENANTS" groq-key="$GROQ_API_KEY" aws-id="$AWS_ACCESS_KEY_ID" aws-secret="$AWS_SECRET_ACCESS_KEY" >/dev/null
 az containerapp update -n "$APP" -g "$RG" --set-env-vars \

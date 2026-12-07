@@ -931,3 +931,11 @@ Evidence: [evidence/ch14/](evidence/ch14/).
 Bedrock $8.01 of the $10 cap. Groq free.
 
 Evidence: [evidence/ch15/](evidence/ch15/).
+
+### Cross-check after Ch 15 (D-149)
+- **Bug:** `route()` sent a refund with no amount, ₹0 or a negative amount to **auto-approve**. Fixed so a person
+  decides, and an approver's edited amount must be between ₹0 and ₹10,000. No eval task covered it: the 16 tasks
+  all had valid amounts. Add edge cases to the eval set.
+- **Bug:** the API's chat ran the permission "ask" as `input()` inside a server thread, so it could block a worker
+  forever (Ch 10 Break it #1 again). In the service an ask now means no; approval goes through `/approvals`.
+- `deploy.sh` checked `DESK_TENANTS` only after deploying (the container would crash-loop). Now it checks first.

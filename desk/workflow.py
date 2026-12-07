@@ -130,6 +130,8 @@ def fraud_check(run_id, c, order):
 def route(c, checks):
     """Routing: code decides, from the checks."""
     amount = c.get("amount") or 0
+    if amount <= 0:                                   # cross-check fix: missing/zero/negative → a person decides
+        return {"route": "human", "why": "no valid refund amount in the request"}
     if checks["fraud"]["flags"]:
         return {"route": "reject", "why": "; ".join(checks["fraud"]["flags"])}
     if amount > DENY_LIMIT:
@@ -231,6 +233,8 @@ def decide(run_id, approved, amount=None, by="manager"):
         run = con.execute("SELECT status FROM runs WHERE run_id = ?", (run_id,)).fetchone()
     if not run or run["status"] != "awaiting_approval":
         raise tools.ToolError(f"Run {run_id} is not waiting for approval (status: {run and run['status']}).")
+    if amount is not None and not 0 < amount <= DENY_LIMIT:
+        raise tools.ToolError(f"Approved amount must be above ₹0 and at most ₹{DENY_LIMIT:,} (REF-2).")
     out = {"approved": approved, "amount": amount, "by": by}
     with _db() as con:
         con.execute("INSERT INTO steps VALUES (?, ?, ?)", (run_id, "approval", json.dumps(out)))

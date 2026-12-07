@@ -6,6 +6,7 @@ Hooks the loop calls:
     on_stop(answer)        → None | problem text          verify before finishing (D-138)
 """
 import json
+import os
 import re
 from datetime import datetime
 
@@ -20,6 +21,8 @@ OPS = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "<": lambda a, b: a <
 
 def _ask_terminal(question):
     """D-137: a y/N question in the terminal. The run is frozen until someone answers (Ch 10 Break it)."""
+    if os.environ.get("DESK_NONINTERACTIVE"):          # web service: approvals go through /approvals, not a prompt
+        return False
     try:
         return input(f"\n🔒 {question} Allow? [y/N] ").strip().lower() in ("y", "yes")
     except EOFError:                       # no terminal (e.g. run from a script): nobody can say yes

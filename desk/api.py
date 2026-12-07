@@ -26,6 +26,7 @@ from starlette.responses import JSONResponse, StreamingResponse
 from starlette.routing import Route
 
 load_dotenv()
+os.environ.setdefault("DESK_NONINTERACTIVE", "1")   # never block a worker on input()
 from desk import agent, multiagent, tools, usage, workflow  # noqa: E402
 
 JOBS_DB = tools.ROOT / "data" / "jobs.db"
