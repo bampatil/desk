@@ -19,7 +19,7 @@ set -a; source .env; set +a                         # values stay in this shell;
 az containerapp up -n "$APP" -g "$RG" -l "$LOC" --source . --ingress external --target-port 8000
 az containerapp secret set -n "$APP" -g "$RG" --secrets \
   tenants="$DESK_TENANTS" groq-key="$GROQ_API_KEY" aws-id="$AWS_ACCESS_KEY_ID" aws-secret="$AWS_SECRET_ACCESS_KEY" >/dev/null
-az containerapp update -n "$APP" -g "$RG" --set-env-vars \
+az containerapp update -n "$APP" -g "$RG" --cpu 1.0 --memory 2.0Gi --set-env-vars \
   DESK_TENANTS=secretref:tenants GROQ_API_KEY=secretref:groq-key GROQ_MODEL="$GROQ_MODEL" AWS_ACCESS_KEY_ID=secretref:aws-id \
   AWS_SECRET_ACCESS_KEY=secretref:aws-secret AWS_REGION="$AWS_REGION" BEDROCK_MODEL_ID="$BEDROCK_MODEL_ID" \
   MAX_SPEND_USD="${MAX_SPEND_USD:-10}" >/dev/null

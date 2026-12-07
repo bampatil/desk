@@ -4,7 +4,8 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY desk/ desk/
 # CPU-only torch first: the default wheel bundles CUDA (~2 GB more) that a Container App cannot use
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \n && pip install --no-cache-dir . uvicorn
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir . uvicorn
 COPY data/ data/
 COPY skills/ skills/
 COPY AGENTS.md permissions.json mcp_servers.json ./
