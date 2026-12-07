@@ -1,0 +1,100 @@
+{
+ "agent": "policy",
+ "batch": 4,
+ "orders": 50,
+ "status": "ok, over budget (2381 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10154",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-28, shipped 2026-07-30 (2 days)."
+  },
+  {
+   "order_id": "MS-10160",
+   "customer": "Kalinga Steel Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-31, shipped 2026-08-02 (2 days)."
+  },
+  {
+   "order_id": "MS-10162",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-01, shipped 2026-08-03 (2 days)."
+  },
+  {
+   "order_id": "MS-10164",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-5.2",
+   "detail": "Promised 2026-08-09, delivered 2026-08-23 (14 days late). Delay credit owed."
+  },
+  {
+   "order_id": "MS-10166",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-04, shipped 2026-08-06 (2 days)."
+  },
+  {
+   "order_id": "MS-10168",
+   "customer": "Kalinga Steel Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-05, shipped 2026-08-07 (2 days)."
+  },
+  {
+   "order_id": "MS-10173",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-09, shipped 2026-08-11 (2 days)."
+  },
+  {
+   "order_id": "MS-10176",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-09, shipped 2026-08-11 (2 days)."
+  },
+  {
+   "order_id": "MS-10177",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-10, shipped 2026-08-12 (2 days)."
+  },
+  {
+   "order_id": "MS-10180",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-12, shipped 2026-08-14 (2 days)."
+  },
+  {
+   "order_id": "MS-10188",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-14, shipped 2026-08-16 (2 days)."
+  },
+  {
+   "order_id": "MS-10189",
+   "customer": "Sunrise Dairy Equipment",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-14, shipped 2026-08-16 (2 days)."
+  },
+  {
+   "order_id": "MS-10191",
+   "customer": "Narmada Textiles Pvt Ltd",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-15, shipped 2026-08-17 (2 days)."
+  },
+  {
+   "order_id": "MS-10193",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-17, shipped 2026-08-19 (2 days)."
+  },
+  {
+   "order_id": "MS-10197",
+   "customer": "Doon Valley Hospitality",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-08-19, shipped 2026-08-21 (2 days)."
+  }
+ ],
+ "tokens_in": 6428,
+ "tokens_out": 2381
+}

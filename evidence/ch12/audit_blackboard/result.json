@@ -1,0 +1,23 @@
+{
+ "seconds": 84.6,
+ "tokens_in": 154382,
+ "tokens_out": 35123,
+ "subagents": 20,
+ "partial": [],
+ "pricing_confirmed": [
+  "MS-10191",
+  "MS-10209",
+  "MS-10234",
+  "MS-10257",
+  "MS-10280",
+  "MS-10294",
+  "MS-10297",
+  "MS-10345",
+  "MS-10349",
+  "MS-10477"
+ ],
+ "pricing_rejected_by_verifier": [],
+ "policy_findings": 172,
+ "folder": "logs/audit/20261206-183626",
+ "summary": "Audit findings by customer (P = pricing issues, S = policy issues). Rupee impact is my calculation of qty × price difference, assuming the prices are per unit.\n\nCustomers with pricing issues:\n- Konkan Cold Chain: P 2, S 5. Most serious: MS-10294, undercharged ₹56,160 (12 units at ₹2,340 vs ₹7,020).\n- Hooghly Engineering Co.: P 1, S 7. Most serious: MS-10349, overcharged about ₹18,432 (discount missed and price above catalog).\n- Shree Ganesh Engineering Works: P 2, S 16. Most serious: MS-10477, overcharged ₹17,400 (bulk discount not applied). There is also an 8-day late delivery on MS-10115 with a delay credit owed (amount not given).\n- Sunrise Dairy Equipment: P 1, S 3. Most serious: MS-10345, undercharged about ₹8,588 (discount given at qty 34).\n- Narmada Textiles Pvt Ltd: P 1, S 4. Most serious: MS-10191, undercharged ₹1,140.\n- Kalinga Steel Fabricators: P 1, S 4. Most serious: MS-10280, undercharged about ₹1,061.\n- Deccan Hydraulics: P 1, S 13. Most serious: MS-10209, overcharged about ₹718 (bulk discount missed).\n- Sahyadri Agro Equipments: P 1, S 13. Most serious: MS-10257, overcharged ₹104.\n\nCustomers with policy issues only (P 0):\n- Apex Industries: S 15. Most serious: MS-10203, 9 days late, delay credit owed. Two other late deliveries (MS-10258, MS-10422) also owe credits.\n- Ganga Process Systems: S 9. Most serious: MS-10164, 14 days late, delay credit owed. MS-10407 is also late.\n- Malabar Marine Services: S 4. Most serious: MS-10015, 11 days late, delay credit owed.\n- Indus Valley Plumbing Co.: S 14. SHP-1.2 only.\n- Peninsula Builders: S 11. SHP-1.2 only.\n- Coromandel Chemicals: S 13. SHP-1.2 only.\n- Aravalli Auto Components: S 13. SHP-1.2 only.\n- Mysore Precision Tools: S 8. SHP-1.2 only.\n- Kaveri Fabricators: S 5. SHP-1.2 only.\n- Doon Valley Hospitality: S 4. SHP-1.2 only.\n- Vindhya Cement Works: S 4. SHP-1.2 only.\n- Thar Infra Projects: S 3. SHP-1.2 only.\n- Godavari Irrigation Solutions: S 2. SHP-1.2 only.\n- Brahmaputra Tea Machinery: S 2. SHP-1.2 only.\n\nOverall summary:\n1. There are 10 verified pricing errors across 8 customers, a mix of undercharges and overcharges. The two biggest are the MS-10294 undercharge (₹56,160) and the MS-10349 overcharge (about ₹18,432).\n2. There are 172 policy findings across 22 customers. 165 are SHP-1.2, and every one is exactly a 2-day gap from order to shipment, which suggests a systemic process issue rather than one-off lapses.\n3. 7 late deliveries (SHP-5.2, 6 to 14 days late) owe delay credits, at Apex (3), Ganga (2), Malabar (1) and Shree Ganesh (1). Credit amounts are not in the findings."
+}

@@ -1,0 +1,14 @@
+{
+ "task": {
+  "id": "g01",
+  "type": "contradiction",
+  "question": "How many days does a customer have to raise a return request?",
+  "expected": [
+   "RET-R-1"
+  ]
+ },
+ "pass": false,
+ "steps": {
+  "crash": "ValueError: Could not connect to tenant default_tenant. Are you sure it exists?"
+ }
+}

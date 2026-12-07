@@ -1,0 +1,124 @@
+{
+ "agent": "policy",
+ "batch": 3,
+ "orders": 50,
+ "status": "ok, over budget (2507 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10102",
+   "customer": "Hooghly Engineering Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-07, shipped 2026-07-09 (2 days)"
+  },
+  {
+   "order_id": "MS-10105",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-08, shipped 2026-07-10 (2 days)"
+  },
+  {
+   "order_id": "MS-10106",
+   "customer": "Doon Valley Hospitality",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-08, shipped 2026-07-10 (2 days)"
+  },
+  {
+   "order_id": "MS-10108",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-09, shipped 2026-07-11 (2 days)"
+  },
+  {
+   "order_id": "MS-10109",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-09, shipped 2026-07-11 (2 days)"
+  },
+  {
+   "order_id": "MS-10111",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-10, shipped 2026-07-12 (2 days)"
+  },
+  {
+   "order_id": "MS-10113",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-10, shipped 2026-07-12 (2 days)"
+  },
+  {
+   "order_id": "MS-10115",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-5.2",
+   "detail": "Delivered 2026-07-23 vs promised 2026-07-15 (8 days late); delay credit owed"
+  },
+  {
+   "order_id": "MS-10117",
+   "customer": "Doon Valley Hospitality",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-11, shipped 2026-07-13 (2 days)"
+  },
+  {
+   "order_id": "MS-10120",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-12, shipped 2026-07-14 (2 days)"
+  },
+  {
+   "order_id": "MS-10130",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-15, shipped 2026-07-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10131",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-16, shipped 2026-07-18 (2 days)"
+  },
+  {
+   "order_id": "MS-10135",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-17, shipped 2026-07-19 (2 days)"
+  },
+  {
+   "order_id": "MS-10136",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-19, shipped 2026-07-21 (2 days)"
+  },
+  {
+   "order_id": "MS-10137",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-20, shipped 2026-07-22 (2 days)"
+  },
+  {
+   "order_id": "MS-10140",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-21, shipped 2026-07-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10141",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-22, shipped 2026-07-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10142",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-23, shipped 2026-07-25 (2 days)"
+  },
+  {
+   "order_id": "MS-10144",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-25, shipped 2026-07-27 (2 days)"
+  }
+ ],
+ "tokens_in": 6401,
+ "tokens_out": 2507
+}

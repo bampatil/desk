@@ -1,0 +1,21 @@
+# Ch 13: the eval gate. Fails the build when the scorecard pass rate drops below 80%.
+# Needs repo secrets (AWS keys) and the seed data + Chroma index on the runner; not wired to GitHub yet (see NOTES Ch 13).
+name: eval
+on: [pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e .
+      - run: desk ingest
+      - run: desk eval --provider bedrock --trials 3 --min-pass 0.8
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: us-east-1
+          BEDROCK_MODEL_ID: ${{ secrets.BEDROCK_MODEL_ID }}
+          LLM_PROVIDER: bedrock
+          MAX_SPEND_USD: "2"

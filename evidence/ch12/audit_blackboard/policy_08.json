@@ -1,0 +1,82 @@
+{
+ "agent": "policy",
+ "batch": 8,
+ "orders": 50,
+ "status": "ok",
+ "findings": [
+  {
+   "order_id": "MS-10357",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-09, shipped 2026-10-11 (2 days)"
+  },
+  {
+   "order_id": "MS-10363",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-11, shipped 2026-10-13 (2 days)"
+  },
+  {
+   "order_id": "MS-10365",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-12, shipped 2026-10-14 (2 days)"
+  },
+  {
+   "order_id": "MS-10368",
+   "customer": "Vindhya Cement Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-13, shipped 2026-10-15 (2 days)"
+  },
+  {
+   "order_id": "MS-10372",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-14, shipped 2026-10-16 (2 days)"
+  },
+  {
+   "order_id": "MS-10375",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-14, shipped 2026-10-16 (2 days)"
+  },
+  {
+   "order_id": "MS-10376",
+   "customer": "Thar Infra Projects",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-15, shipped 2026-10-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10385",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-21, shipped 2026-10-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10392",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-22, shipped 2026-10-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10395",
+   "customer": "Kaveri Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-23, shipped 2026-10-25 (2 days)"
+  },
+  {
+   "order_id": "MS-10397",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-25, shipped 2026-10-27 (2 days)"
+  },
+  {
+   "order_id": "MS-10398",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-25, shipped 2026-10-27 (2 days)"
+  }
+ ],
+ "tokens_in": 6416,
+ "tokens_out": 1949
+}

@@ -6,9 +6,11 @@ Hooks the loop calls:
     on_stop(answer)        → None | problem text          verify before finishing (D-138)
 """
 import json
+import os
 import re
 from datetime import datetime
 
+from desk import guard
 from desk.tools import ROOT, ToolError, get_order
 
 POLICY_FILE = ROOT / "permissions.json"
@@ -19,6 +21,8 @@ OPS = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "<": lambda a, b: a <
 
 def _ask_terminal(question):
     """D-137: a y/N question in the terminal. The run is frozen until someone answers (Ch 10 Break it)."""
+    if os.environ.get("DESK_NONINTERACTIVE"):          # web service: approvals go through /approvals, not a prompt
+        return False
     try:
         return input(f"\n🔒 {question} Allow? [y/N] ").strip().lower() in ("y", "yes")
     except EOFError:                       # no terminal (e.g. run from a script): nobody can say yes
@@ -38,6 +42,9 @@ class Harness:
     # --- pre-tool: the permission gate ------------------------------------------------------------------------
     def decide(self, name, args):
         """allow / ask / deny for one call, and why. Pure: no human involved (easy to test)."""
+        reason = guard.check_call(name, args)              # ⭐ D-147: guardrails first, in every mode
+        if reason:
+            return "deny", reason
         if name in self.writes and self.mode == "read-only":
             return "deny", "read-only mode: no write tools"
         rule_set = self.policy["tools"].get(name, {})
@@ -67,9 +74,10 @@ class Harness:
             self.drafts.append(args.get("body", ""))
         AUDIT_LOG.parent.mkdir(exist_ok=True)
         with open(AUDIT_LOG, "a", encoding="utf-8") as f:
-            f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "session": self.session,
-                                "mode": self.mode, "tool": name, "args": args, "decision": decision,
-                                "ok": "error" not in result}, ensure_ascii=False, default=str) + "\n")
+            f.write(guard.redact(json.dumps({"time": datetime.now().isoformat(timespec="seconds"),   # D-147: no PII
+                                "session": self.session, "mode": self.mode, "tool": name, "args": args,
+                                "decision": decision, "ok": "error" not in result},
+                                ensure_ascii=False, default=str)) + "\n")
 
     # --- on-stop: verify before finishing ---------------------------------------------------------------------
     def on_stop(self, answer):

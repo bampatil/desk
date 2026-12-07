@@ -1,0 +1,142 @@
+{
+ "agent": "policy",
+ "batch": 7,
+ "orders": 50,
+ "status": "ok, over budget (3111 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10301",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-20, shipped 2026-09-22 (2 days)"
+  },
+  {
+   "order_id": "MS-10303",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-21, shipped 2026-09-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10304",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-21, shipped 2026-09-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10306",
+   "customer": "Malabar Marine Services",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-21, shipped 2026-09-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10308",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-22, shipped 2026-09-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10310",
+   "customer": "Hooghly Engineering Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-22, shipped 2026-09-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10314",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-23, shipped 2026-09-25 (2 days)"
+  },
+  {
+   "order_id": "MS-10317",
+   "customer": "Narmada Textiles Pvt Ltd",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-24, shipped 2026-09-26 (2 days)"
+  },
+  {
+   "order_id": "MS-10321",
+   "customer": "Mysore Precision Tools",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-24, shipped 2026-09-26 (2 days)"
+  },
+  {
+   "order_id": "MS-10324",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-25, shipped 2026-09-27 (2 days)"
+  },
+  {
+   "order_id": "MS-10325",
+   "customer": "Malabar Marine Services",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-25, shipped 2026-09-27 (2 days)"
+  },
+  {
+   "order_id": "MS-10326",
+   "customer": "Kalinga Steel Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-26, shipped 2026-09-28 (2 days)"
+  },
+  {
+   "order_id": "MS-10330",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-27, shipped 2026-09-29 (2 days)"
+  },
+  {
+   "order_id": "MS-10332",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-27, shipped 2026-09-29 (2 days)"
+  },
+  {
+   "order_id": "MS-10335",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-30, shipped 2026-10-02 (2 days)"
+  },
+  {
+   "order_id": "MS-10336",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-09-30, shipped 2026-10-02 (2 days)"
+  },
+  {
+   "order_id": "MS-10339",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-02, shipped 2026-10-04 (2 days)"
+  },
+  {
+   "order_id": "MS-10340",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-02, shipped 2026-10-04 (2 days)"
+  },
+  {
+   "order_id": "MS-10341",
+   "customer": "Sunrise Dairy Equipment",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-03, shipped 2026-10-05 (2 days)"
+  },
+  {
+   "order_id": "MS-10343",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-03, shipped 2026-10-05 (2 days)"
+  },
+  {
+   "order_id": "MS-10344",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-04, shipped 2026-10-06 (2 days)"
+  },
+  {
+   "order_id": "MS-10349",
+   "customer": "Hooghly Engineering Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-10-07, shipped 2026-10-09 (2 days)"
+  }
+ ],
+ "tokens_in": 6456,
+ "tokens_out": 3111
+}

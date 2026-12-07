@@ -1,0 +1,112 @@
+{
+ "agent": "policy",
+ "batch": 2,
+ "orders": 50,
+ "status": "ok, over budget (2398 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10055",
+   "customer": "Doon Valley Hospitality",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-22, shipped 2026-06-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10057",
+   "customer": "Brahmaputra Tea Machinery",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-22, shipped 2026-06-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10058",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-22, shipped 2026-06-24 (2 days)"
+  },
+  {
+   "order_id": "MS-10059",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-23, shipped 2026-06-25 (2 days)"
+  },
+  {
+   "order_id": "MS-10061",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-24, shipped 2026-06-26 (2 days)"
+  },
+  {
+   "order_id": "MS-10062",
+   "customer": "Konkan Cold Chain",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-24, shipped 2026-06-26 (2 days)"
+  },
+  {
+   "order_id": "MS-10064",
+   "customer": "Apex Industries",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-24, shipped 2026-06-26 (2 days)"
+  },
+  {
+   "order_id": "MS-10069",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-26, shipped 2026-06-28 (2 days)"
+  },
+  {
+   "order_id": "MS-10071",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-27, shipped 2026-06-29 (2 days)"
+  },
+  {
+   "order_id": "MS-10075",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-28, shipped 2026-06-30 (2 days)"
+  },
+  {
+   "order_id": "MS-10077",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-28, shipped 2026-06-30 (2 days)"
+  },
+  {
+   "order_id": "MS-10080",
+   "customer": "Mysore Precision Tools",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-29, shipped 2026-07-01 (2 days)"
+  },
+  {
+   "order_id": "MS-10081",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-30, shipped 2026-07-02 (2 days)"
+  },
+  {
+   "order_id": "MS-10085",
+   "customer": "Thar Infra Projects",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-06-30, shipped 2026-07-02 (2 days)"
+  },
+  {
+   "order_id": "MS-10088",
+   "customer": "Deccan Hydraulics",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-02, shipped 2026-07-04 (2 days)"
+  },
+  {
+   "order_id": "MS-10091",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-03, shipped 2026-07-05 (2 days)"
+  },
+  {
+   "order_id": "MS-10094",
+   "customer": "Sahyadri Agro Equipments",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-07-04, shipped 2026-07-06 (2 days)"
+  }
+ ],
+ "tokens_in": 6444,
+ "tokens_out": 2398
+}

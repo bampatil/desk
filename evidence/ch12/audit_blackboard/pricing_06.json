@@ -1,0 +1,42 @@
+{
+ "agent": "pricing",
+ "batch": 6,
+ "orders": 50,
+ "status": "ok",
+ "findings": [
+  {
+   "order_id": "MS-10257",
+   "sku": "MS-FIT-0109",
+   "qty": 16,
+   "charged": 71.5,
+   "expected": 65.0,
+   "issue": "Overcharged above catalog price; qty < 50, so no discount applies"
+  },
+  {
+   "order_id": "MS-10280",
+   "sku": "MS-CHM-0114",
+   "qty": 34,
+   "charged": 228.8,
+   "expected": 260.0,
+   "issue": "12% bulk discount applied although qty < 50"
+  },
+  {
+   "order_id": "MS-10294",
+   "sku": "MS-PIP-0103",
+   "qty": 12,
+   "charged": 2340.0,
+   "expected": 7020.0,
+   "issue": "Undercharged: charged price is well below catalog price; qty < 50"
+  },
+  {
+   "order_id": "MS-10297",
+   "sku": "MS-FIT-0114",
+   "qty": 15,
+   "charged": 32.4,
+   "expected": 30.0,
+   "issue": "Overcharged above catalog price; qty < 50, so no discount applies"
+  }
+ ],
+ "tokens_in": 7818,
+ "tokens_out": 816
+}

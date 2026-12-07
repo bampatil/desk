@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk · Meridian Supply Co.</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #1d2433; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .sub { color: #667; margin-top: 0; }
+  section { border: 1px solid #d8dce5; border-radius: 8px; padding: 14px; margin: 14px 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  input, textarea, button { font: inherit; padding: 7px 9px; border: 1px solid #b9c0cc; border-radius: 6px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 60px; }
+  button { background: #2557d6; color: #fff; border-color: #2557d6; cursor: pointer; }
+  button.secondary { background: #fff; color: #2557d6; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  pre { background: #f5f7fa; padding: 10px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; max-height: 320px; overflow: auto; }
+  .answer { background: #eef6ee; border-left: 4px solid #2f8a3b; padding: 10px; white-space: pre-wrap; }
+  .err { color: #b3261e; }
+</style>
+</head>
+<body>
+<h1>Desk</h1>
+<p class="sub">Customer-operations assistant for Meridian Supply Co. (synthetic data)</p>
+
+<section>
+  <h2>1. Your API key</h2>
+  <input id="key" type="password" placeholder="Paste your key" size="40">
+  <span class="sub">Customer keys see only their own data. Manager keys can approve refunds.</span>
+</section>
+
+<section>
+  <h2>2. Chat (live agent steps)</h2>
+  <textarea id="msg">What is the status of my latest order?</textarea>
+  <div class="row"><button onclick="chat()">Send</button></div>
+  <pre id="steps"></pre>
+  <div id="answer"></div>
+</section>
+
+<section>
+  <h2>3. Refund request (durable workflow)</h2>
+  <textarea id="refund">We were overcharged on MS-10014, please refund Rs 3,000</textarea>
+  <div class="row"><button onclick="refund()">Submit</button>
+    <input id="job" placeholder="job id" size="14"><button class="secondary" onclick="job()">Check job</button></div>
+  <pre id="jobout"></pre>
+</section>
+
+<section>
+  <h2>4. Manager approval</h2>
+  <div class="row">
+    <input id="run" placeholder="run id (from the job result)" size="26">
+    <input id="amount" placeholder="amount (optional)" size="14">
+    <button onclick="decide(true)">Approve</button><button class="secondary" onclick="decide(false)">Reject</button>
+  </div>
+  <pre id="decision"></pre>
+</section>
+
+<script>
+const H = () => ({ "Authorization": "Bearer " + document.getElementById("key").value.trim(),
+                   "Content-Type": "application/json" });
+const show = (id, data) => document.getElementById(id).textContent =
+  typeof data === "string" ? data : JSON.stringify(data, null, 2);
+
+async function chat() {                       // POST /chat and read the SSE stream as it arrives
+  show("steps", ""); document.getElementById("answer").innerHTML = "";
+  const r = await fetch("/chat", { method: "POST", headers: H(),
+                                   body: JSON.stringify({ message: document.getElementById("msg").value }) });
+  if (!r.ok) { show("steps", r.status + " " + await r.text()); return; }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  while (true) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {   // one SSE event = "event: x\ndata: y\n\n"
+      const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+      const kind = (ev.match(/^event: (.*)$/m) || [])[1], data = JSON.parse((ev.match(/^data: (.*)$/m) || [, '""'])[1]);
+      if (kind === "step") document.getElementById("steps").textContent += data + "\n";
+      if (kind === "answer") { const d = document.getElementById("answer"); d.className = "answer"; d.textContent = data; }
+      if (kind === "error") { const d = document.getElementById("answer"); d.className = "err"; d.textContent = data; }
+    }
+  }
+}
+async function refund() {
+  const r = await fetch("/jobs", { method: "POST", headers: H(),
+    body: JSON.stringify({ kind: "refund", request: document.getElementById("refund").value }) });
+  const j = await r.json(); show("jobout", j); if (j.job_id) document.getElementById("job").value = j.job_id;
+}
+async function job() {
+  const r = await fetch("/jobs/" + document.getElementById("job").value.trim(), { headers: H() });
+  const j = await r.json(); show("jobout", j);
+  if (j.result && j.result.run_id) document.getElementById("run").value = j.result.run_id;
+}
+async function decide(approved) {
+  const a = document.getElementById("amount").value.trim();
+  const r = await fetch("/approvals/" + document.getElementById("run").value.trim(), { method: "POST", headers: H(),
+    body: JSON.stringify({ approved, amount: a ? Number(a) : null }) });
+  show("decision", await r.json());
+}
+</script>
+</body>
+</html>

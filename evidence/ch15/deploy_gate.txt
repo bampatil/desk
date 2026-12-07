@@ -1,0 +1,9 @@
+--- good release:
+== 1/2 eval gate (provider groq)
+gate passed
+dry run: would now run az containerapp up -n desk-api -g desk-rg
+exit=0
+--- bad release:
+== 1/2 eval gate (provider groq)
+BLOCKED: eval gate failed, nothing deployed.
+exit=1

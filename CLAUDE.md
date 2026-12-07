@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 11: Durable workflows and human in the loop. (Update this line when we move on.)
+Challenge 15: deploy to Azure (az login needed), then demo. (Update this line when we move on.)

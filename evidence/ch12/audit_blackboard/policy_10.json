@@ -1,0 +1,106 @@
+{
+ "agent": "policy",
+ "batch": 10,
+ "orders": 50,
+ "status": "ok, over budget (2360 output tokens)",
+ "findings": [
+  {
+   "order_id": "MS-10451",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-12, shipped 2026-11-14 (2 days)"
+  },
+  {
+   "order_id": "MS-10454",
+   "customer": "Aravalli Auto Components",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-12, shipped 2026-11-14 (2 days)"
+  },
+  {
+   "order_id": "MS-10460",
+   "customer": "Ganga Process Systems",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-14, shipped 2026-11-16 (2 days)"
+  },
+  {
+   "order_id": "MS-10464",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-15, shipped 2026-11-17 (2 days)"
+  },
+  {
+   "order_id": "MS-10469",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-16, shipped 2026-11-18 (2 days)"
+  },
+  {
+   "order_id": "MS-10472",
+   "customer": "Indus Valley Plumbing Co.",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-17, shipped 2026-11-19 (2 days)"
+  },
+  {
+   "order_id": "MS-10477",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-18, shipped 2026-11-20 (2 days)"
+  },
+  {
+   "order_id": "MS-10478",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-19, shipped 2026-11-21 (2 days)"
+  },
+  {
+   "order_id": "MS-10481",
+   "customer": "Peninsula Builders",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-19, shipped 2026-11-21 (2 days)"
+  },
+  {
+   "order_id": "MS-10482",
+   "customer": "Godavari Irrigation Solutions",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-20, shipped 2026-11-22 (2 days)"
+  },
+  {
+   "order_id": "MS-10486",
+   "customer": "Thar Infra Projects",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-21, shipped 2026-11-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10487",
+   "customer": "Malabar Marine Services",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-21, shipped 2026-11-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10488",
+   "customer": "Kaveri Fabricators",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-21, shipped 2026-11-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10489",
+   "customer": "Narmada Textiles Pvt Ltd",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-21, shipped 2026-11-23 (2 days)"
+  },
+  {
+   "order_id": "MS-10493",
+   "customer": "Coromandel Chemicals",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-23, shipped 2026-11-25 (2 days)"
+  },
+  {
+   "order_id": "MS-10497",
+   "customer": "Shree Ganesh Engineering Works",
+   "rule": "SHP-1.2",
+   "detail": "Ordered 2026-11-26, shipped 2026-11-28 (2 days)"
+  }
+ ],
+ "tokens_in": 6365,
+ "tokens_out": 2360
+}

@@ -171,6 +171,23 @@ def _retry_after(err):
 # --- ask_model ----------------------------------------------------------------------------------------
 def ask_model(system, user, history=None, provider=None, model=None, temperature=None,
               on_token=None, fake_429=False, json_schema=None, tools=None):
+    """Ch 15 failover (D-148): try the provider; if it fails after its retries, try each LLM_FALLBACK provider.
+    A rejected request (400: our fault) or the spend cap is NOT failed over: another provider would not fix it."""
+    provider = provider or os.environ.get("LLM_PROVIDER", "groq")
+    chain = [provider] + [p for p in os.environ.get("LLM_FALLBACK", "").split(",") if p and p != provider]
+    for i, name in enumerate(chain):
+        try:
+            return _ask_one(system, user, history, name, model if i == 0 else None,
+                            None if name == "bedrock" else temperature,   # Claude Sonnet 5.5 refuses temperature
+                            on_token, fake_429 and i == 0, json_schema, tools)
+        except ModelCallFailed as err:
+            if i == len(chain) - 1 or "rejected" in str(err) or "Spend cap" in str(err):
+                raise
+            print(f"[failover] {name} failed ({str(err)[:80]}); trying {chain[i + 1]}", file=sys.stderr)
+
+
+def _ask_one(system, user, history=None, provider=None, model=None, temperature=None,
+             on_token=None, fake_429=False, json_schema=None, tools=None):
     """Send the system prompt, earlier messages (history) and a new user message; return the answer.
 
     on_token: called with each piece of the answer as it arrives (streaming). None = no streaming.
@@ -198,6 +215,7 @@ def ask_model(system, user, history=None, provider=None, model=None, temperature
         shown.append(piece)
         on_token(piece)
 
+    fake_429 = fake_429 or os.environ.get("DESK_FAKE_DOWN") == provider     # Ch 15: simulate one provider's outage
     start = time.perf_counter()
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:

@@ -1,0 +1,9 @@
+{
+ "agent": "pricing",
+ "batch": 9,
+ "orders": 50,
+ "status": "ok",
+ "findings": [],
+ "tokens_in": 7716,
+ "tokens_out": 410
+}

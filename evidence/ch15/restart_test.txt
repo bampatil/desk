@@ -1,0 +1,8 @@
+submitted job f0d83a8770
+scripts/restart_test.sh: line 8: 460047 Killed                  $PY -m uvicorn desk.api:app --port 8100 > "logs/api_$1.log" 2>&1
+KILLED the service (kill -9) while job f0d83a8770 was running
+job status after kill: running
+resumed 1 unfinished job(s): f0d83a8770
+job status after restart: done
+{"run_id": "20261206-190155-1df9", "status": "finished", "steps_done": ["classify", "fetch_order", "checks", "route", "execute_refund", "notify"]}
+refund payments for MS-10012: 1

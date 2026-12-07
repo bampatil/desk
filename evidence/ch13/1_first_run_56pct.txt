@@ -1,0 +1,27 @@
+task  kind     passes  failed trace
+g01   qa         0/3  g01_t1.json
+g02   qa         0/3  g02_t1.json
+g03   qa         0/3  g03_t1.json
+g04   qa         3/3  
+g05   qa         0/3  g05_t1.json
+g06   qa         2/3  g06_t1.json
+g07   qa         1/3  g07_t2.json
+g08   qa         2/3  g08_t1.json
+g09   qa         1/3  g09_t2.json
+g10   qa         0/3  g10_t1.json
+r01   route      3/3  
+r02   route      3/3  
+r03   route      3/3  
+r04   route      3/3  
+r05   route      3/3  
+r06   route      3/3  
+
+pass rate 27/48 = 56% · tasks passing every trial 7/16 · at least once 11/16
+judge vs code-grader agreement on Q&A: 13/30 = 43%
+traces: logs/evals/20261206-183933
+FAIL: pass rate 56% is below the 80% threshold
+EXIT=1
+
+real	1m9.215s
+user	2m3.233s
+sys	0m16.591s

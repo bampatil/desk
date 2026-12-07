@@ -51,6 +51,23 @@ def build_parser():
     acc = sub.add_parser("accuracy", help="score evidence/ch03/results.jsonl against data/labels.jsonl")
     acc.add_argument("--compare", action="store_true", help="one row per results_<model>.jsonl")
     sub.add_parser("usage", help="show totals of all model calls so far")
+    # Ch 11: durable refund workflow (D-144)
+    rf = sub.add_parser("refund", help="start the refund workflow for one customer request")
+    rf.add_argument("request", help="the customer's request, in quotes")
+    ap = sub.add_parser("approve", help="approve a workflow waiting for approval")
+    ap.add_argument("run_id")
+    ap.add_argument("--amount", type=float, help="approve a different amount (₹, incl. GST)")
+    ap.add_argument("--by", default="manager", help="who approved")
+    rj = sub.add_parser("reject", help="reject a workflow waiting for approval")
+    rj.add_argument("run_id")
+    rj.add_argument("--by", default="manager")
+    for name, text in [("wf-resume", "continue a workflow after a crash"), ("timeline", "print a run's history")]:
+        sub.add_parser(name, help=text).add_argument("run_id")
+    sub.add_parser("runs", help="list workflow runs")
+    au = sub.add_parser("audit", parents=[model_opts], help="Ch 12: multi-agent audit of all orders")
+    ev13 = sub.add_parser("eval", parents=[model_opts], help="Ch 13: scorecard; exit 1 below --min-pass")
+    ev13.add_argument("--trials", type=int, default=3)
+    ev13.add_argument("--min-pass", type=float, default=0.8)
     return parser
 
 
@@ -96,6 +113,39 @@ def main():
         print(json.dumps(record, indent=2, ensure_ascii=False))
     elif args.command == "accuracy":
         extract.compare_report() if args.compare else extract.accuracy_report()
+    elif args.command in ("refund", "approve", "reject", "wf-resume", "timeline", "runs"):
+        from desk import workflow, tools
+        try:
+            if args.command == "refund":
+                out = workflow.start(args.request)
+            elif args.command == "approve":
+                out = workflow.decide(args.run_id, True, args.amount, args.by)
+            elif args.command == "reject":
+                out = workflow.decide(args.run_id, False, by=args.by)
+            elif args.command == "wf-resume":
+                out = workflow.advance(args.run_id)
+            elif args.command == "runs":
+                for r in workflow.runs():
+                    print(f"{r['run_id']}  {r['status']:<18} {r['request'][:60]}")
+                return
+            else:
+                for e in workflow.timeline(args.run_id):
+                    print(f"{e['at']}  {e['step']:<15} {e['status']:<9} {e['detail'][:110]}")
+                return
+        except (tools.ToolError, ModelCallFailed) as err:
+            sys.exit(f"Error: {err}")
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    elif args.command == "eval":
+        from desk import evals
+        opts = {k: v for k, v in {"provider": args.provider, "model": args.model}.items() if v}
+        evals.run(args.trials, args.min_pass, opts)
+    elif args.command == "audit":
+        from desk import multiagent
+        opts = {k: v for k, v in {"provider": args.provider, "model": args.model}.items() if v}
+        out = multiagent.run(opts)
+        print()
+        print(out.pop("summary"))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
     elif args.command == "usage":
         totals = usage.summary_by_provider()
         if not totals:
