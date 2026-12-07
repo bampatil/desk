@@ -26,3 +26,4 @@ chroma/
 outbox/
 data/memory.db
 data/workflows.db
+data/jobs.db

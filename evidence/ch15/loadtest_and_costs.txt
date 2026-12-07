@@ -1,0 +1,10 @@
+500 requests, 50 concurrent: p50 663 ms · p95 713 ms · errors 0 · 74 req/s
+FAIL (target p95 < 300 ms, 0 errors)
+[]
+500 requests, 50 concurrent: p50 183 ms · p95 283 ms · errors 0 · 243 req/s
+PASS
+event: answer
+data: "Your latest order MS-10495 is **delivered**."
+event: answer
+data: "MS‑10488 – delivered."
+[{"tenant":"apex","kind":"chat","n":1,"t_in":6269,"t_out":485,"usd":0.0},{"tenant":"kaveri","kind":"chat","n":1,"t_in":5010,"t_out":383,"usd":0.0}]

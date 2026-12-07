@@ -110,4 +110,4 @@ desk/
 ```
 
 ## Current challenge
-Challenge 15: Capstone, Desk in production. (Update this line when we move on.)
+Challenge 15: deploy to Azure (az login needed), then demo. (Update this line when we move on.)

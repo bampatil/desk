@@ -886,3 +886,48 @@ Evidence: [evidence/ch13/](evidence/ch13/).
 - Scorer false positive (A03 "account"): an attack metric needs the same care as an eval grader (see Ch 13).
 
 Evidence: [evidence/ch14/](evidence/ch14/).
+
+## Challenge 15: Capstone, Desk in production
+
+### Decisions
+- See D-148. `desk/api.py` provides: `/chat` (SSE, one event per agent step), `/jobs` (background audit or refund,
+  in SQLite), `/jobs/{id}`, `/approvals/{run_id}` (webhook, managers only), `/memory` (tenant-scoped) and
+  `/admin/costs`.
+- Identity: bearer key → {tenant, customer, role}. A customer tenant sees only its own customer. Another tenant's data
+  returns 404, not 403, so its existence isn't confirmed.
+- Failover inside `ask_model`: after its 3 retries, a provider failure moves to the next provider in `LLM_FALLBACK`.
+  A 400 or the spend cap is never failed over.
+- Deploy: `bash scripts/deploy.sh` runs the eval gate, then `az containerapp up --source .` (built in Azure, no local
+  Docker), with keys stored as Container Apps secrets. It refuses to start in prod without real `DESK_TENANTS`.
+- Not built: LiteLLM gateway, Postgres/Redis, horizontal scaling, per-session sandbox in the container (bubblewrap is
+  not in the image, so `run_python` will fail there), vector-store tenant isolation (policies are shared, not per tenant).
+
+### Done when
+- [x] Load test against targets set in advance (p95 < 300 ms, 0 errors, 50 concurrent users, 500 requests, non-LLM
+      endpoints). The first run **FAILED: p95 713 ms**, because the blocking SQLite read was on the event loop. After
+      moving it to a thread: **p95 283 ms, 0 errors, 243 req/s** (was 74).
+- [x] Failover with no user-visible error: Groq forced down (`DESK_FAKE_DOWN=groq`) → 3 retries → "[failover] … trying
+      bedrock" → the answer came back, served by bedrock.
+- [x] A long job survives a worker restart: refund job submitted → `kill -9` while running (status `running`) →
+      restart printed "resumed 1 unfinished job" → `done`, refund payments for MS-10012 = **1**. Caveat: the job
+      restarts its workflow from the beginning. A second payment is still blocked by the duplicate-refund check
+      (Ch 11), not by the job.
+- [x] Per-tenant cost report: `/admin/costs` → apex chat 6,269 in / 485 out, kaveri 5,010 / 383 ($0, Groq). Each chat
+      answered with its own customer's latest order (MS-10495 Apex, MS-10488 Kaveri, checked in orders.db).
+- [x] Tenant A cannot get tenant B's memories: apex → Kaveri 404, kaveri → Apex 404, no key 401, customer runs an
+      audit 403. Tested on memories only; documents (policies) are shared by design.
+- [~] One-command deploy + gate: `scripts/deploy.sh --dry-run` gives a good release "gate passed" (exit 0) and a bad
+      prompt "BLOCKED" (exit 1). **The real Azure deploy has not run yet**: it needs `az login` and the user's Azure
+      permissions.
+
+### What broke on the way
+- The gate first blocked a **good** release: every failure was a Groq 429 from 4 eval threads. The gate now uses
+  production's failover. Lesson: a gate must separate "worse" from "flaky".
+- Shell scripts written from Windows Python got CRLF (`set: pipefail: invalid option`). Fixed with `.gitattributes`
+  `*.sh eol=lf`.
+- `pkill -f` killed its own shell again (same as Ch 8). The restart test now kills by PID.
+
+### Spend after Ch 15
+Bedrock $8.01 of the $10 cap. Groq free.
+
+Evidence: [evidence/ch15/](evidence/ch15/).

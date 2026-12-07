@@ -1,0 +1,13 @@
+.env
+*hackathon*.csv
+.git
+.venv*
+logs/
+scratch/
+outbox/
+evidence/
+chroma/
+data/memory.db
+data/workflows.db
+data/jobs.db
+**/__pycache__
