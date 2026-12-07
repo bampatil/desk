@@ -717,10 +717,47 @@ Evidence: [evidence/ch09/](evidence/ch09/).
 | Leave the y/N prompt unanswered | Waits | The run freezes; the 300 s time limit does not run while waiting | `input()` needs a person at this terminal now; no remote, later or async approval → Ch 11 |
 | Same refund (₹6,000, MS-10203, + email) 10 times, answer n | Gate asks 10 times | `refund` called **0/10**: the model applied REF-2 itself. `draft_email` in 3/10; run 1's draft said the ₹6,000 is "being reviewed", runs 4 and 9 **silently dropped the refund** and offered only the ₹1,749.75 delay credit. 4–9 steps, 15k–56k tokens | The gate is a backstop; the model decides first. Nothing in code checks "did the reply answer every part of the request". Cost of one run is not the cost of the task |
 
-My observations: ___
+My observations: the 10 runs never reached the y/N prompt, so piping "n" in changed nothing; the gate was never tested by this request. The real risk was not a refund but an email that ignored half of what the customer asked.
 
 Evidence: [evidence/ch10/](evidence/ch10/).
 
 ### Numbers
 - After Ch 10: Groq 444 calls / 721,505 in / $0; Azure 17 / $0.06; Bedrock 518 calls / 2,343,574 in / $5.96;
   total est. $6.03 of $10 cap.
+
+## Challenge 11: Durable workflows with a human in the loop
+
+### Decisions
+- Engine = own SQLite state table, `data/workflows.db` (runs / steps / events / refunds_paid) (D-144).
+- Code owns the order: classify → fetch_order → [policy_check ‖ fraud_check] → route → approval pause →
+  execute_refund → notify. The LLM only judges inside classify, policy_check and the email.
+- Patterns: prompt chaining (classify → later steps), routing (auto ≤ ₹5k / human ₹5–10k / reject > ₹10k or fraud flag,
+  REF-2 in code), parallelisation (policy and fraud checks in two threads), evaluator-optimiser (email write →
+  critique → revise, max 2).
+- Durability: `_step()` returns a saved output if the step is done, else runs it (3 tries, backoff) and saves it.
+  Idempotency key `refund:<run_id>` = PRIMARY KEY of the mock payment ledger. Every transition is an `events` row.
+- Approval is a saved state: the run exits at `awaiting_approval`; `desk approve <id> [--amount N]` / `desk reject`
+  continues it from any process, any time later. `desk timeline <id>`, `desk runs`, `desk wf-resume <id>`.
+
+### Done when
+- [x] Killed right after paying (`DESK_WF_CRASH_AFTER=execute_refund`), `wf-resume` finished with notify only; a second
+      approve refused ("not waiting"); `refunds_paid` rows for the run = **1**.
+- [x] Ten runs of the same request: 10 × `classify > fetch_order > checks > route > notify` (all rejected: the order had
+      been refunded in the kill test → fraud flag "REF-2.1 no split refunds", 10/10).
+- [x] Edit the amount: MS-10007 ₹7,500 → waiting → approved at ₹4,500 → paid ₹4,500, email says ₹4,500.
+- [x] Timeline for any run: `desk timeline` (evidence/ch11/timelines.txt).
+
+### What broke on the way
+- Groq strict JSON mode refuses an open schema `{"type": "object"}` → JSON taken from the reply text; bad JSON = retry.
+- Edit test first hit the duplicate-refund guard (same order as the kill test), so a fresh order was used.
+- The critic passed an email that invented a contact phone (`+91-XXXXXXXXXX`) and said ₹4,500 "follows the
+  ₹5,000–10,000 rule": a critic only checks what its prompt lists. The route reason is not updated after an amount edit.
+- Policy check accepted "overcharged" on the customer's word: nothing compares invoice to catalog price.
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| Agent: "Audit all 500 orders…", Groq | – | Crashed at step 4: Groq 400 "Failed to parse tool call arguments as JSON" | One malformed model reply ends the whole loop; no retry for that error |
+| Same on Claude (Bedrock) | Quality drops from order 3 to 300 | 9 steps, 65,436 input tokens → **stopped by token budget**, 74 s. Found **10/10 planted pricing mismatches** (one SQL script in the sandbox), but **no policy checks done**, customers by ID not name, 6 of 10 labelled "other mismatch" | No per-order reasoning at all: it wrote SQL. The loop cannot hold 500 orders of policy checking; a big job needs splitting into batches with separate contexts → Ch 12 |
+
+Evidence: [evidence/ch11/](evidence/ch11/).

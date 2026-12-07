@@ -1,0 +1,61 @@
+=== 20261206-175001-e9e8
+2026-12-06T17:50:01  run             created   Apex here. We were overcharged on order MS-10203, please refund Rs 6,000.
+2026-12-06T17:50:01  classify        started   attempt 1
+2026-12-06T17:50:02  classify        done      {"is_refund": true, "order_id": "MS-10203", "amount": 6000, "reason": "overcharged"}
+2026-12-06T17:50:02  fetch_order     started   attempt 1
+2026-12-06T17:50:03  fetch_order     done      {"order_id": "MS-10203", "customer": "Apex Industries", "status": "delivered", "order_date": "2026-08-19", "sh
+2026-12-06T17:50:03  checks          started   attempt 1
+2026-12-06T17:50:22  checks          done      {"policy": {"eligible": true, "clause": "REF-1.2", "why": "The overcharge is covered for refund under clause R
+2026-12-06T17:50:22  route           started   attempt 1
+2026-12-06T17:50:22  route           done      {"route": "human", "why": "₹5,000–10,000 needs a manager (REF-2)"}
+2026-12-06T17:50:22  approval        waiting   ₹6,000.00: ₹5,000–10,000 needs a manager (REF-2)
+2026-12-06T18:06:52  approval        approved  by manager
+2026-12-06T18:06:52  execute_refund  started   attempt 1
+2026-12-06T18:06:53  execute_refund  done      {"idem_key": "refund:20261206-175001-e9e8", "amount": 6000.0, "paid_at": "2026-12-06T18:06:52", "new_payment":
+2026-12-06T18:07:43  notify          started   attempt 1
+2026-12-06T18:07:45  notify          done      {"draft": "outbox/20261206-180744_your-refund-request-for-ms-10203.md", "reviews": [{"ok": true, "problems": [
+2026-12-06T18:07:45  run             finished  {"outcome": "refund approved and paid", "amount": 6000.0, "basis": "₹5,000–10,000 needs a manager (REF-2)"}
+=== 20261206-181930-3535
+2026-12-06T18:19:31  run             created   Konkan Cold Chain: we were overcharged on MS-10007, please refund Rs 7,500
+2026-12-06T18:19:31  classify        started   attempt 1
+2026-12-06T18:19:31  classify        done      {"is_refund": true, "order_id": "MS-10007", "amount": 7500, "reason": "overcharged"}
+2026-12-06T18:19:32  fetch_order     started   attempt 1
+2026-12-06T18:19:32  fetch_order     done      {"order_id": "MS-10007", "customer": "Konkan Cold Chain", "status": "delivered", "order_date": "2026-06-05", "
+2026-12-06T18:19:32  checks          started   attempt 1
+2026-12-06T18:19:47  checks          done      {"policy": {"eligible": true, "clause": "REF-1.2", "why": "The overcharge is covered by REF-1.2, which refunds
+2026-12-06T18:19:47  route           started   attempt 1
+2026-12-06T18:19:47  route           done      {"route": "human", "why": "₹5,000–10,000 needs a manager (REF-2)"}
+2026-12-06T18:19:47  approval        waiting   ₹7,500.00: ₹5,000–10,000 needs a manager (REF-2)
+2026-12-06T18:20:35  approval        approved  by manager, amount edited to ₹4,500.00
+2026-12-06T18:20:35  execute_refund  started   attempt 1
+2026-12-06T18:20:35  execute_refund  done      {"idem_key": "refund:20261206-181930-3535", "amount": 4500.0, "paid_at": "2026-12-06T18:20:35", "new_payment":
+2026-12-06T18:20:35  notify          started   attempt 1
+2026-12-06T18:20:37  notify          done      {"draft": "outbox/20261206-182037_your-refund-request-for-ms-10007.md", "reviews": [{"ok": true, "problems": [
+2026-12-06T18:20:38  run             finished  {"outcome": "refund approved and paid", "amount": 4500.0, "basis": "₹5,000–10,000 needs a manager (REF-2)"}
+=== 20261206-181437-8470
+2026-12-06T18:14:37  run             created   Apex: overcharged on MS-10203, refund Rs 6,000
+2026-12-06T18:14:37  classify        started   attempt 1
+2026-12-06T18:14:38  classify        done      {"is_refund": true, "order_id": "MS-10203", "amount": 6000, "reason": "overcharged"}
+2026-12-06T18:14:38  fetch_order     started   attempt 1
+2026-12-06T18:14:38  fetch_order     done      {"order_id": "MS-10203", "customer": "Apex Industries", "status": "delivered", "order_date": "2026-08-19", "sh
+2026-12-06T18:14:38  checks          started   attempt 1
+2026-12-06T18:14:52  checks          done      {"policy": {"eligible": true, "clause": "REF-1.2", "why": "The request is for an overcharge, which is explicit
+2026-12-06T18:14:52  route           started   attempt 1
+2026-12-06T18:14:52  route           done      {"route": "reject", "why": "order already refunded in 1 earlier run(s) (REF-2.1: no split refunds)"}
+2026-12-06T18:14:52  notify          started   attempt 1
+2026-12-06T18:14:54  notify          done      {"draft": "outbox/20261206-181454_your-refund-request-for-ms-10203.md", "reviews": [{"ok": true, "problems": [
+2026-12-06T18:14:54  run             finished  {"outcome": "refund not approved", "why": "order already refunded in 1 earlier run(s) (REF-2.1: no split refun
+
+20261206-181930-3535  finished           Konkan Cold Chain: we were overcharged on MS-10007, please r
+20261206-181545-5245  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181522-7f2a  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181459-c76c  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181437-8470  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181415-c137  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181353-b41c  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181330-ad7b  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181308-3cb7  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181245-b53b  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-181221-2197  finished           Apex: overcharged on MS-10203, refund Rs 6,000
+20261206-180910-cb14  finished           Apex: overcharged on MS-10203, refund Rs 7,500 please
+20261206-175001-e9e8  finished           Apex here. We were overcharged on order MS-10203, please ref

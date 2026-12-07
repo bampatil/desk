@@ -17,7 +17,7 @@ Status values: `todo` · `in progress` · `done` (Done-when met AND Break it wri
 | 8  | MCP                           | done   | 6 Dec | ch08   | same server: agent + Claude Code ; auth 5/5 ; 46 tools = 4,539 tok for "hi" (10 tools: 1,463) |
 | 9  | Context + memory              | done   | 6 Dec | ch09   | 60 steps flat ~5k/step (before 4.7k→12.6k) ; Blue Dart recalled ; input −36% but cost +46% (compaction) |
 | 10 | Harness                       | done   | 7 Dec | ch10   | gate stops cancel ; sandbox 6/6 ; kill+resume 62 steps ; skill 3 steps/7k tok vs 7/29k without ; refund 0/10 called |
-| 11 | Durable workflows             | future |      |        |                                               |
+| 11 | Durable workflows             | done   | 7 Dec | ch11   | crash+resume → refund paid once ; 10/10 same step order ; edit amount ✓ ; 500-order agent audit: budget stop at 9 steps |
 | 12 | Multi-agent                   | future |      |        |                                               |
 | 13 | Evals + observability         | future |      |        |                                               |
 | 14 | Security + guardrails         | future |      |        |                                               |
