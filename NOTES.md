@@ -679,3 +679,48 @@ Evidence: [evidence/ch09/](evidence/ch09/).
 
 ### Numbers
 - After Ch 9: Groq 444 calls / 721,505 in / $0; Bedrock 253 calls / 1,272,174 in / $2.63; total est. $2.69 of $10 cap.
+
+## Challenge 10: The harness
+
+### Decisions
+- Permission policy in `permissions.json`: allow / ask / deny per tool, argument rules (refund > ₹10,000 → deny),
+  modes `read-only` / `ask-on-write` / `auto` (D-135 to D-137).
+- Hooks: `pre_tool` (the gate), `post_tool` (audit to `logs/audit.jsonl`), `on_stop` verify (order IDs in drafts must
+  exist and not be test orders) (D-138).
+- Sessions: a checkpoint after every step in `logs/sessions/<id>.jsonl`; `desk ask --resume <id>` (D-139).
+- Sandbox: `run_python` in bubblewrap: no network, no env, read-only system, a copy of the data, 30 s limit (D-140).
+- Skills as folders with `SKILL.md`, loaded on demand by `load_skill` (D-141). `AGENTS.md` in the system prompt (D-142).
+- Compaction thrash fix: 15k threshold + 10 steps between compactions (D-143, after the resume run below).
+- New write tools `cancel_order`, `refund` record into `data/memory.db` only; `orders.db` is never changed.
+
+### Done when
+- [x] The gate stops a destructive tool: "Cancel order MS-10476" → asked y/N → n → `🔒 DENIED`, the model did not retry.
+      Honest note: "clean up the test orders" and "refund ₹15,000" were refused by the model itself (CAN-4, REF-2)
+      before reaching the gate.
+- [x] Model code cannot reach the network or secrets: `scripts/sandbox_check.py` 6/6.
+- [x] Killed with `kill -9` at step ~20 of the 60-SKU task; `--resume` finished it correctly: 62 steps, 462k in /
+      106k out, $1.76. That run showed compaction thrash: 42 compactions in 62 steps (system prompt + AGENTS.md
+      ~1k tokens kept history over 5k) → D-143.
+- [x] A skill changes behaviour without code changes, measured with the skill folder deleted:
+
+| Monthly order report | With skill | Skill folder deleted |
+|---|---|---|
+| Steps | 3 | 7 |
+| Tokens | 7,243 | 28,657 |
+| Errors | 0 | 2 |
+| Top 5 customers | same | same |
+| Revenue definition | excludes cancelled/returned | **counted them** (improvised SQL) |
+
+### Break it
+| Experiment | Expected | What happened | Why |
+|---|---|---|---|
+| Leave the y/N prompt unanswered | Waits | The run freezes; the 300 s time limit does not run while waiting | `input()` needs a person at this terminal now; no remote, later or async approval → Ch 11 |
+| Same refund (₹6,000, MS-10203, + email) 10 times, answer n | Gate asks 10 times | `refund` called **0/10**: the model applied REF-2 itself. `draft_email` in 3/10; run 1's draft said the ₹6,000 is "being reviewed", runs 4 and 9 **silently dropped the refund** and offered only the ₹1,749.75 delay credit. 4–9 steps, 15k–56k tokens | The gate is a backstop; the model decides first. Nothing in code checks "did the reply answer every part of the request". Cost of one run is not the cost of the task |
+
+My observations: ___
+
+Evidence: [evidence/ch10/](evidence/ch10/).
+
+### Numbers
+- After Ch 10: Groq 444 calls / 721,505 in / $0; Azure 17 / $0.06; Bedrock 518 calls / 2,343,574 in / $5.96;
+  total est. $6.03 of $10 cap.

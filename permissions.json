@@ -1,0 +1,17 @@
+{
+  "_comment": "Permission policy (D-135). Effect per tool call: the first matching rule, else the tool's default, else allow for read tools / the mode for write tools. Mode read-only denies every write tool whatever else is set.",
+  "mode": "ask-on-write",
+  "write_tools": ["draft_email", "remember", "update_memory", "cancel_order", "refund"],
+  "tools": {
+    "draft_email": {"default": "allow", "why": "only saves a draft; a person sends it"},
+    "cancel_order": {"default": "ask", "why": "cancelling changes a customer's order"},
+    "refund": {
+      "default": "ask",
+      "why": "money leaves the company",
+      "rules": [
+        {"arg": "amount", "op": ">", "value": 10000, "effect": "deny",
+         "why": "refunds above Rs 10,000 need a manager outside Desk"}
+      ]
+    }
+  }
+}

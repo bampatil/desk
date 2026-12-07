@@ -13,11 +13,20 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from desk import context
+from desk import context, harness, sandbox
 from desk.llm import ModelCallFailed
 from desk.prompts import AGENT
 from desk.mcp_client import Toolbox
+from desk.skills import SkillBook
 from desk.tools import ROOT, _ask      # _ask = ask_model + one retry on a 400; not a tool
+
+AGENTS_MD = ROOT / "AGENTS.md"
+
+
+def system_prompt():
+    """The Ch 7 agent prompt + the project rules in AGENTS.md (D-142), read fresh so an edit applies next run."""
+    rules = AGENTS_MD.read_text(encoding="utf-8") if AGENTS_MD.exists() else ""
+    return AGENT + ("\n\nProject rules (AGENTS.md):\n" + rules if rules else "")
 
 # --- Limits: an agent can wander, so every run has a budget (D-110) -----------------------------------------
 MAX_STEPS = int(os.environ.get("DESK_MAX_STEPS", 12))                      # model calls (env: Break it only)
@@ -56,21 +65,44 @@ def _key(name, arguments):
         return name, arguments
 
 
-def run(task, on_step=print, plan=False, **model_opts):
+SESSION_DIR = ROOT / "logs" / "sessions"
+
+
+def run(task=None, on_step=print, plan=False, mode=None, resume=None, **model_opts):
     """Run the task to the end. Returns {"answer", "stopped_by", "steps", "input_tokens", "output_tokens",
-    "seconds", "trace_file"}. stopped_by = "done" when the model finished by itself.
+    "seconds", "trace_file", "session"}. stopped_by = "done" when the model finished by itself.
     plan=True adds the write_plan tool (stretch), so step counts can be compared with and without it.
-    Ch 8: the agent has NO business tools of its own; it discovers them from the MCP servers in mcp_servers.json."""
+    Ch 8: the agent has NO business tools of its own; it discovers them from the MCP servers in mcp_servers.json.
+    Ch 10: mode = permission mode (D-135); resume = a session id to continue after a crash (D-139)."""
+    state = _load_session(resume) if resume else None
     box = Toolbox.open()                                           # ⭐ start/connect servers, discover their tools
     try:
-        return _run(task, box, on_step, plan, model_opts)
+        return _run(state["task"] if state else task, box, on_step, plan, mode, state, model_opts)
     finally:
         box.close()
 
 
-def _run(task, box, on_step, plan, model_opts):
+def _load_session(session_id):
+    """The last checkpoint of a session: everything needed to carry on from the last finished step."""
+    path = SESSION_DIR / f"{session_id}.jsonl"
+    if not path.exists():
+        raise SystemExit(f"No session {session_id} in {SESSION_DIR}.")
+    checkpoints = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    checkpoints = [c for c in checkpoints if c.get("type") == "checkpoint"]
+    if not checkpoints:
+        raise SystemExit(f"Session {session_id} has no finished step to resume from.")
+    return {**checkpoints[-1], "id": session_id}
+
+
+def _run(task, box, on_step, plan, mode, state, model_opts):
+    session_id = state["id"] if state else f"{datetime.now():%Y%m%d-%H%M%S}"
+    session_file = SESSION_DIR / f"{session_id}.jsonl"
+    SESSION_DIR.mkdir(parents=True, exist_ok=True)
+    gate = harness.Harness(mode=mode, session=session_id)          # Ch 10: permissions, audit, verify
     shelf = context.ToolShelf(box.schemas)                           # D-130: business tools loaded on demand
-    extra = [*(context.SCHEMAS if context.ON else []), *([PLAN_SCHEMA] if plan else [])]
+    book = SkillBook()                                               # D-141: whatever skills/ folders exist now
+    extra = [*(context.SCHEMAS if context.ON else []), *([PLAN_SCHEMA] if plan else []),
+             sandbox.SCHEMA, *([book.schema()] if book.skills else [])]
 
     def current_schemas():                                           # what the model is offered THIS step
         return [*(shelf.schemas() if context.TOOLS_ON_DEMAND else box.schemas), *extra]
@@ -78,17 +110,31 @@ def _run(task, box, on_step, plan, model_opts):
     schemas = current_schemas()
     pad = context.Scratchpad()
     own_tools = {"read_result": context.read_result, "write_notes": pad.write, "read_notes": pad.read,
-                 "search_tools": shelf.search}                       # the agent's own context tools (Ch 9)
+                 "search_tools": shelf.search,                       # the agent's own context tools (Ch 9)
+                 "run_python": sandbox.run_python, "load_skill": book.load}      # harness tools (Ch 10)
     start = time.perf_counter()
     history = [{"role": "user", "content": task}]
     seen = {}                                   # call key → result, for the repeat detector
     totals = {"in": 0, "out": 0}
     last_in = 0                                 # input tokens of the previous step (compaction trigger)
-    trace_file = TRACE_DIR / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+    last_compact = -context.COMPACT_MIN_GAP     # step of the last compaction (D-143)
+    step, verify_tries = 0, 0
+    if state:                                   # D-139: carry on from the last checkpoint
+        history, step, totals, last_in = state["history"], state["step"], state["totals"], state["last_in"]
+        shelf.loaded, gate.drafts = state["loaded"], state["drafts"]
+        on_step(f"resumed session {session_id} after step {step} ({len(history)} messages)")
+    trace_file = TRACE_DIR / f"{session_id}.jsonl"
     TRACE_DIR.mkdir(parents=True, exist_ok=True)
-    _trace(trace_file, {"task": task})
+    _trace(trace_file, {"task": task, "resumed": bool(state)})
+    if not state:
+        _trace(session_file, {"type": "start", "task": task, "mode": gate.mode})
+        on_step(f"session {session_id} · mode {gate.mode} (resume with: desk ask --resume {session_id})")
 
-    stopped_by, step = None, 0
+    def checkpoint():                           # after every finished step: enough to resume (D-139)
+        _trace(session_file, {"type": "checkpoint", "task": task, "step": step, "history": history,
+                              "totals": totals, "last_in": last_in, "loaded": shelf.loaded, "drafts": gate.drafts})
+
+    stopped_by = None
     while stopped_by is None:
         # Check the limits BEFORE each call, so we never start a call we cannot afford.
         elapsed = time.perf_counter() - start
@@ -101,10 +147,12 @@ def _run(task, box, on_step, plan, model_opts):
         if stopped_by:
             break
 
-        if context.ON and last_in > context.COMPACT_AT_TOKENS:          # ⭐ D-129: summarise the old middle
+        if (context.ON and last_in > context.COMPACT_AT_TOKENS
+                and step - last_compact >= context.COMPACT_MIN_GAP):    # ⭐ D-129 + D-143: no thrash
             done = context.compact(history, pad.read()["notes"], model_opts)
             if done:
                 history, c_in, c_out = done
+                last_compact = step
                 totals["in"] += c_in
                 totals["out"] += c_out
                 on_step(f"         compacted: older steps → 1 summary ({c_in:,} tok to write it); task kept as is")
@@ -128,12 +176,21 @@ def _run(task, box, on_step, plan, model_opts):
         totals["in"] += r["input_tokens"]
         totals["out"] += r["output_tokens"]
         last_in = r["input_tokens"]
-        parts = context.meter(AGENT, schemas, history, r["input_tokens"])          # ⭐ D-127: where tokens go
+        parts = context.meter(system_prompt(), schemas, history, r["input_tokens"])          # ⭐ D-127: where tokens go
         budget = f"[sys {parts['system']:,} · tools {parts['tools']:,} · hist {parts['history']:,} · " \
                  f"results {parts['results']:,}]"
         if not r["tool_calls"]:                                  # no tool asked for = the model says it is done
+            problem = gate.on_stop(r["text"])                     # ⭐ D-138: verify before finishing
+            if problem and verify_tries < 2:
+                verify_tries += 1
+                on_step(f"step {step:>2} · wants to finish → {problem[:110]}")
+                history += [{"role": "assistant", "content": r["text"]}, {"role": "user", "content": problem}]
+                gate.drafts = []                                  # the corrected draft is checked next time
+                checkpoint()
+                continue
             _trace(trace_file, {"step": step, "final": r["text"], "in": r["input_tokens"], "parts": parts})
-            on_step(f"step {step:>2} · final answer · in {r['input_tokens']:,} tok {budget}")
+            on_step(f"step {step:>2} · final answer · in {r['input_tokens']:,} tok {budget}"
+                    + (" · verified" if gate.drafts else ""))
             answer, stopped_by = r["text"], "done"
             break
 
@@ -154,12 +211,23 @@ def _run(task, box, on_step, plan, model_opts):
             elif call["name"] == "write_plan" and plan:
                 result = _write_plan(call["arguments"])                       # handled here, not a data tool
                 seen[key] = {"result": result}
-            elif call["name"] in own_tools and context.ON:
+            elif call["name"] in own_tools and (context.ON or call["name"] in ("run_python", "load_skill")):
                 result = own_tools[call["name"]](call["arguments"])           # the agent's own context tools
                 if call["name"] not in ("read_notes", "search_tools"):        # re-reading these is fine
                     seen[key] = {"result": result}
             else:
-                result = box.call(call["name"], call["arguments"])          # ⭐ over MCP to whichever server
+                try:
+                    args = json.loads(call["arguments"] or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+                decision, why = gate.pre_tool(call["name"], args)          # ⭐ D-135: the permission gate
+                if decision == "allow":
+                    result = box.call(call["name"], call["arguments"])      # ⭐ over MCP to whichever server
+                else:
+                    result = {"error": f"Permission denied for {call['name']}: {why}. Do not retry it; tell the "
+                                       f"user what needs a human."}
+                    on_step(f"         🔒 DENIED {call['name']}: {why}")
+                gate.post_tool(call["name"], args, result, decision)         # ⭐ D-138: audit log
                 seen[key] = {"result": result}
             history.append({"role": "tool", "tool_call_id": call["id"],
                             "content": context.shrink(result, call["name"])})  # ⭐ D-128: big → file + preview
@@ -171,14 +239,16 @@ def _run(task, box, on_step, plan, model_opts):
             _trace(trace_file, {"step": step, "tool": call["name"], "arguments": call["arguments"],
                                 "result": result, "in": r["input_tokens"], "out": r["output_tokens"],
                                 "parts": parts})
+        checkpoint()                                              # ⭐ D-139: a kill after this loses nothing
 
     if stopped_by != "done":
         answer = _progress_report(history, stopped_by, schemas, model_opts)
         on_step(f"STOPPED: {stopped_by}")
     summary = {"answer": answer, "stopped_by": stopped_by, "steps": step, "input_tokens": totals["in"],
                "output_tokens": totals["out"], "seconds": round(time.perf_counter() - start, 1),
-               "trace_file": str(trace_file.relative_to(ROOT))}
+               "trace_file": str(trace_file.relative_to(ROOT)), "session": session_id}
     _trace(trace_file, {k: v for k, v in summary.items() if k != "answer"})
+    _trace(session_file, {"type": "end", "stopped_by": stopped_by})
     return summary
 
 
@@ -190,7 +260,7 @@ def _call(history, schemas, model_opts, on_step):
     so a long run isn't thrown away. Returns None if that fails too (the loop then stops with a progress report)."""
     for last_try in (False, True):
         try:
-            return _ask(AGENT, None, history=history, tools=schemas, **model_opts)
+            return _ask(system_prompt(), None, history=history, tools=schemas, **model_opts)
         except ModelCallFailed as err:
             if "RateLimit" not in str(err) or last_try:
                 if "RateLimit" in str(err):
@@ -207,7 +277,7 @@ def _progress_report(history, reason, schemas, model_opts):
     ask = {"role": "user", "content": f"STOP. The run was stopped by a safety limit: {reason}. Do not call any more "
                                       "tools. In a few lines, say what you found so far and what is still left to do."}
     try:
-        r = _ask(AGENT, None, history=[*history, ask], tools=schemas, **model_opts)
+        r = _ask(system_prompt(), None, history=[*history, ask], tools=schemas, **model_opts)
         if not r["tool_calls"] and r["text"].strip():
             return r["text"]
     except ModelCallFailed:

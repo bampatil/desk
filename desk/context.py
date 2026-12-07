@@ -18,7 +18,8 @@ ON = os.environ.get("DESK_CONTEXT", "on") != "off"
 TOOLS_ON_DEMAND = ON and os.environ.get("DESK_TOOLS_ON_DEMAND", "on") != "off"   # separate switch, to measure it
 BIG_RESULT_CHARS = 1_500        # D-128
 PREVIEW_CHARS = 500
-COMPACT_AT_TOKENS = 5_000       # D-129: under Groq's 8k tokens/minute
+COMPACT_AT_TOKENS = int(os.environ.get("DESK_COMPACT_AT", "15000"))  # D-143 (was 5k, D-129): system prompt + AGENTS.md alone is ~1k
+COMPACT_MIN_GAP = 10            # D-143: at least this many steps between compactions (stops thrash)
 KEEP_LAST = 4                   # newest messages kept as they are
 RESULTS_DIR = ROOT / "logs" / "results"
 SCRATCH_DIR = ROOT / "logs" / "scratch"

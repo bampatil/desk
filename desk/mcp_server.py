@@ -78,7 +78,7 @@ def delay_apology(customer: str) -> str:
 
 
 # --- Auth for HTTP only (D-121). stdio needs none: only the parent process can talk to a child. -------------------
-WRITE_TOOLS = {"draft_email", "remember", "update_memory"}   # create or change something; need the write token
+WRITE_TOOLS = set(json.loads((ROOT / "permissions.json").read_text())["write_tools"])   # need the write token (D-135)
 
 
 def _reply(send, status, message):
